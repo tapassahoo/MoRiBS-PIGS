@@ -815,8 +815,9 @@ void replInitial_config(double **pos)
 
 void initChain_config(double **pos)
 {
-	cout<<"in initChain"<<endl;
 	const char *_proc_ = __func__;    // "initChain_config";
+
+	//cout<<"\n[INFO] in "<< __func__ << " in " << __FILE__ <<endl; 
 
     double shift[NDIM];
     for (int id = 0; id < NDIM; id++)

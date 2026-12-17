@@ -285,23 +285,3 @@ void whoami_impl(const char* file, const char* function, int line)
     std::cout.flush();
     std::exit(EXIT_SUCCESS);
 }
-
-
-/*
-void whoami_impl(const char* file, const char* function, int line)
-{
-    constexpr int WIDTH = 80;
-    const std::string separator(WIDTH, '=');
-
-    std::cout << '\n' << separator
-              << "\nATTENTION\n\n"
-              << "Called from:\n"
-              << "File:     " << file << '\n'
-              << "Function: " << function << '\n'
-              << "Line:     " << line << '\n'
-              << separator << "\n\n";
-
-    std::cout.flush();
-    std::exit(EXIT_SUCCESS);
-}
-*/
