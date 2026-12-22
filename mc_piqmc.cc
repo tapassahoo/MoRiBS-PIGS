@@ -31,12 +31,12 @@ double ** MCTotal;   // MC counters (total number of moves)
 double ** MCAccep;   // MC counters (number of accepted moves)
 double ** MCTotalEndBeads;  
 double ** MCAccepEndBeads; 
-double MCTransChunkAcp;    
+double MCTransChunkAcp;	
 double MCTransChunkTot;   
 
 // counters for parallel 3d rotation move.  They are supposed to be declared for all CPUs
-double MCRotChunkAcp;    // total number of rotational moves for one chunk loop
-double MCRotChunkTot;    // total accept number of rotational moves for one chunk loop
+double MCRotChunkAcp;	// total number of rotational moves for one chunk loop
+double MCRotChunkTot;	// total accept number of rotational moves for one chunk loop
 double MCRotTot; // the sum of all MCRotChunkTot from all CPUs
 double MCRotAcp; // the sum of all MCRotChunkAcp from all CPUs
 
@@ -74,45 +74,45 @@ void MCMolecularMove(int type)
 
   	for (int atom = 0; atom < numb; atom++)
   	{
-    	int offset = MCAtom[type].offset + NumbTimes*atom;
-    	int gatom  = offset/NumbTimes;
+		int offset = MCAtom[type].offset + NumbTimes*atom;
+		int gatom  = offset/NumbTimes;
 
-    	for (int id = 0; id < NDIM; id++)	  // MOVE
-    	disp[id] = MCAtom[type].mcstep*(rnd1()-0.5);
+		for (int id = 0; id < NDIM; id++)	  // MOVE
+		disp[id] = MCAtom[type].mcstep*(rnd1()-0.5);
 
-    	for (int id = 0; id < NDIM; id++)	  // MOVE
-    	{
-    		#pragma omp parallel for
-    		for (int it = 0; it < NumbTimes; it++)
-    		{ 
-       			newcoords[id][offset+it]  =  MCCoords[id][offset+it];
-       			newcoords[id][offset+it] +=  disp[id];
-    		}
-    	}
+		for (int id = 0; id < NDIM; id++)	  // MOVE
+		{
+			#pragma omp parallel for
+			for (int it = 0; it < NumbTimes; it++)
+			{ 
+	   			newcoords[id][offset+it]  =  MCCoords[id][offset+it];
+	   			newcoords[id][offset+it] +=  disp[id];
+			}
+		}
 
-    	double deltav = 0.0;         // ACCEPT/REJECT
-    
-    	deltav += (PotEnergy(gatom,newcoords)-PotEnergy(gatom,MCCoords));
+		double deltav = 0.0;		 // ACCEPT/REJECT
+	
+		deltav += (PotEnergy(gatom,newcoords)-PotEnergy(gatom,MCCoords));
 
-    	bool Accepted = false;
+		bool Accepted = false;
 
-    	if (deltav<0.0)             Accepted = true;
-    	else if
-    	(exp(-deltav*MCRotTau)>rnd2()) Accepted = true;
+		if (deltav<0.0)			 Accepted = true;
+		else if
+		(exp(-deltav*MCRotTau)>rnd2()) Accepted = true;
 
-    	MCTotal[type][MCMOLEC] += 1.0;  
-      
-    	if (Accepted)
-    	{
-       		MCAccep[type][MCMOLEC] += 1.0; 
+		MCTotal[type][MCMOLEC] += 1.0;  
+	  
+		if (Accepted)
+		{
+	   		MCAccep[type][MCMOLEC] += 1.0; 
 
-       		for (int id = 0; id < NDIM; id++)       // save accepted configuration	
-       		{
-       			#pragma omp parallel for
-       			for (int it = 0; it < NumbTimes; it++)
-       			MCCoords[id][offset+it] = newcoords[id][offset+it];
-       		}
-    	}	     
+	   		for (int id = 0; id < NDIM; id++)	   // save accepted configuration	
+	   		{
+	   			#pragma omp parallel for
+	   			for (int it = 0; it < NumbTimes; it++)
+	   			MCCoords[id][offset+it] = newcoords[id][offset+it];
+	   		}
+		}		 
   	}   
 }
 
@@ -124,18 +124,18 @@ void MCMolecularMoveGauss(int type)
 	GetRandomCoords();
   	for (int atom = 0; atom < numb; atom++)
   	{
-    	int offset = MCAtom[type].offset + NumbTimes*atom;
-    	int gatom  = offset/NumbTimes;
+		int offset = MCAtom[type].offset + NumbTimes*atom;
+		int gatom  = offset/NumbTimes;
 
-    	for (int id = 0; id < NDIM; id++)	  // MOVE
-    	{
-    		//#pragma omp parallel for
-    		for (int it = 0; it < NumbTimes; it++)
-    		{ 
+		for (int id = 0; id < NDIM; id++)	  // MOVE
+		{
+			//#pragma omp parallel for
+			for (int it = 0; it < NumbTimes; it++)
+			{ 
    				MCCoords[id][offset+it] = gausscoords[id][offset+it];
 
-       		}
-    	}
+	   		}
+		}
   	}
 }
 #endif
@@ -159,175 +159,175 @@ void MCMolecularMoveExchange(int type)
  _pflags[atom] = 0;
 
   for (int atom=0;atom<numb;atom++)
-  if (_pflags[atom] == 0)           // start a new cycle
+  if (_pflags[atom] == 0)		   // start a new cycle
   {
-    int amax = 0;                   // number of atoms in the current
-    atom_list[amax] = atom;         // exchange loop  
-    amax ++;
+	int amax = 0;				   // number of atoms in the current
+	atom_list[amax] = atom;		 // exchange loop  
+	amax ++;
 
-    int patom   = PIndex[atom]; 
+	int patom   = PIndex[atom]; 
 	
-    while (patom != atom)         // count all atoms involved  
-    {                             // in current exchange loop  
-       atom_list[amax] = patom; 
-       amax ++;
-      _pflags[patom] = 1; 
+	while (patom != atom)		 // count all atoms involved  
+	{							 // in current exchange loop  
+	   atom_list[amax] = patom; 
+	   amax ++;
+	  _pflags[patom] = 1; 
 
-       patom = PIndex[patom];
-    }
+	   patom = PIndex[patom];
+	}
 
-    for (int id=0;id<NDIM;id++)      // MOVE
-    disp[id] = MCAtom[type].mcstep*(rnd1()-0.5);
+	for (int id=0;id<NDIM;id++)	  // MOVE
+	disp[id] = MCAtom[type].mcstep*(rnd1()-0.5);
 
-    for (int ia=0;ia<amax;ia++)     // loop over atoms in the current
-    {                               // exchange loop
-       int offset = MCAtom[type].offset + NumbTimes*atom_list[ia];
-       int gatom  = offset/NumbTimes;
+	for (int ia=0;ia<amax;ia++)	 // loop over atoms in the current
+	{							   // exchange loop
+	   int offset = MCAtom[type].offset + NumbTimes*atom_list[ia];
+	   int gatom  = offset/NumbTimes;
 
 
-       for (int id=0;id<NDIM;id++)   // MOVE
-       {
-       #pragma omp parallel for
-       for (int it=0;it<NumbTimes;it++)
-       { 
-          newcoords[id][offset+it]  =  MCCoords[id][offset+it];
-          newcoords[id][offset+it] +=  disp[id];
-       }
-       }
+	   for (int id=0;id<NDIM;id++)   // MOVE
+	   {
+	   #pragma omp parallel for
+	   for (int it=0;it<NumbTimes;it++)
+	   { 
+		  newcoords[id][offset+it]  =  MCCoords[id][offset+it];
+		  newcoords[id][offset+it] +=  disp[id];
+	   }
+	   }
 
-       double deltav = 0.0;         // ACCEPT/REJECT
-    
-       deltav += (PotEnergy(gatom,newcoords)-PotEnergy(gatom,MCCoords));
+	   double deltav = 0.0;		 // ACCEPT/REJECT
+	
+	   deltav += (PotEnergy(gatom,newcoords)-PotEnergy(gatom,MCCoords));
 
-       Accepted = false;
+	   Accepted = false;
 
-       if (deltav<0.0)            Accepted = true;
-       else if
-      (exp(-deltav*MCTau)>rnd2()) Accepted = true;
+	   if (deltav<0.0)			Accepted = true;
+	   else if
+	  (exp(-deltav*MCTau)>rnd2()) Accepted = true;
 
-       if (!Accepted) break;
+	   if (!Accepted) break;
 
-     } // END sum over atoms in the current exchange loop
+	 } // END sum over atoms in the current exchange loop
 
-     MCTotal[type][MCMOLEC] += 1.0;  
-      
-     if (Accepted)
-     {
-        MCAccep[type][MCMOLEC] += 1.0;
+	 MCTotal[type][MCMOLEC] += 1.0;  
+	  
+	 if (Accepted)
+	 {
+		MCAccep[type][MCMOLEC] += 1.0;
  
-        for (int ia=0;ia<amax;ia++)       // loop over atoms in the current
-        {                             // exchange loop
-            int offset = MCAtom[type].offset + NumbTimes*atom_list[ia];
+		for (int ia=0;ia<amax;ia++)	   // loop over atoms in the current
+		{							 // exchange loop
+			int offset = MCAtom[type].offset + NumbTimes*atom_list[ia];
  
-            for (int id=0;id<NDIM;id++)       // save accepted configuration	
-            {
-            #pragma omp parallel for
-            for (int it=0;it<NumbTimes;it++)
-            MCCoords[id][offset+it] = newcoords[id][offset+it];
-            }
-        } 
-     }
-   }    // END sum over atoms (fixed atom type)
+			for (int id=0;id<NDIM;id++)	   // save accepted configuration	
+			{
+			#pragma omp parallel for
+			for (int it=0;it<NumbTimes;it++)
+			MCCoords[id][offset+it] = newcoords[id][offset+it];
+			}
+		} 
+	 }
+   }	// END sum over atoms (fixed atom type)
 }
 
 void MCBisectionMove(int type, int time)  // multilevel Metropolis
 {
 	int numb = MCAtom[type].numb;
 
-   	double mclambda = MCAtom[type].lambda;    
-   	int    mclevels = MCAtom[type].levels;  // number of levels
-   	int    seg_size = MCAtom[type].mlsegm;  // segmen size  
+   	double mclambda = MCAtom[type].lambda;	
+   	int	mclevels = MCAtom[type].levels;  // number of levels
+   	int	seg_size = MCAtom[type].mlsegm;  // segmen size  
 
 // initialize the end points
-   	int pit = (time+seg_size) % NumbTimes;  // periodicity in time 	       	
+   	int pit = (time+seg_size) % NumbTimes;  // periodicity in time 		   	
 
-   	for (int atom=0;atom<numb;atom++)         // one atom to move only
+   	for (int atom=0;atom<numb;atom++)		 // one atom to move only
    	{
 
-      	int offset = MCAtom[type].offset + NumbTimes*atom;
-      	int gatom  = offset/NumbTimes;
+	  	int offset = MCAtom[type].offset + NumbTimes*atom;
+	  	int gatom  = offset/NumbTimes;
 
-      	for (int id=0;id<NDIM;id++)             
-      	{	  
-         	newcoords[id][offset + time] = MCCoords[id][offset + time];
-         	newcoords[id][offset + pit]  = MCCoords[id][offset + pit];
-      	}
+	  	for (int id=0;id<NDIM;id++)			 
+	  	{	  
+		 	newcoords[id][offset + time] = MCCoords[id][offset + time];
+		 	newcoords[id][offset + pit]  = MCCoords[id][offset + pit];
+	  	}
 
-      	double bnorm = 1.0/(mclambda*MCTau);  // variance for gaussian sampling 
+	  	double bnorm = 1.0/(mclambda*MCTau);  // variance for gaussian sampling 
 
-      	bool Accepted; 
+	  	bool Accepted; 
 
-      	int t0,t1,t2;
+	  	int t0,t1,t2;
 
-      	double pot0 = 0.0;  // potential, current  level
-      	double pot1 = 0.0;  // potential, previous level
-       	
-      	for (int level=0;level<mclevels;level++) // loop over bisection levels
-      	{	                                                          
-         	int level_seg_size = (int)pow(2.0,(mclevels-level));
+	  	double pot0 = 0.0;  // potential, current  level
+	  	double pot1 = 0.0;  // potential, previous level
+	   	
+	  	for (int level=0;level<mclevels;level++) // loop over bisection levels
+	  	{															  
+		 	int level_seg_size = (int)pow(2.0,(mclevels-level));
 
-         	double bkin_norm = bnorm/(double) level_seg_size;
-         	double bpot_norm = MCTau*(double)(level_seg_size/2);
+		 	double bkin_norm = bnorm/(double) level_seg_size;
+		 	double bpot_norm = MCTau*(double)(level_seg_size/2);
 	   
-         	pot1 = pot0;   // swap level potentials
-         	pot0 = 0.0;
+		 	pot1 = pot0;   // swap level potentials
+		 	pot0 = 0.0;
 	   
-         	t2 = 0;
-         	do             // loop over middle points
-         	{
-            	t0 =  t2;                   // left point
-            	t2 =  t0 + level_seg_size;  // right point	
-            	t1 = (t0 + t2)/2;           // middle point
+		 	t2 = 0;
+		 	do			 // loop over middle points
+		 	{
+				t0 =  t2;				   // left point
+				t2 =  t0 + level_seg_size;  // right point	
+				t1 = (t0 + t2)/2;		   // middle point
 
-            	int pt0 = (time + t0) % NumbTimes;	
-            	int pt1 = (time + t1) % NumbTimes;	
-            	int pt2 = (time + t2) % NumbTimes;	
+				int pt0 = (time + t0) % NumbTimes;	
+				int pt1 = (time + t1) % NumbTimes;	
+				int pt2 = (time + t2) % NumbTimes;	
 
 //  change the offset if exchange
  
-            	for (int id=0;id<NDIM;id++)
-            	{  	   
-               		newcoords[id][offset+pt1]  = 0.5*(newcoords[id][offset+pt0]+newcoords[id][offset+pt2]);
-               		newcoords[id][offset+pt1] += gauss(bkin_norm);
-            	} 
-//---------------------------- the end point approximation    
+				for (int id=0;id<NDIM;id++)
+				{  	   
+			   		newcoords[id][offset+pt1]  = 0.5*(newcoords[id][offset+pt0]+newcoords[id][offset+pt2]);
+			   		newcoords[id][offset+pt1] += gauss(bkin_norm);
+				} 
+//---------------------------- the end point approximation	
 
-            	pot0 += (PotEnergy(gatom,newcoords,pt1) - PotEnergy(gatom,MCCoords,pt1));
+				pot0 += (PotEnergy(gatom,newcoords,pt1) - PotEnergy(gatom,MCCoords,pt1));
   
-            	if (t0!=0)                // skip the contributions of the end points
-            	pot0 += (PotEnergy(gatom,newcoords,pt0) - PotEnergy(gatom,MCCoords,pt0));
-         	}   	      
-         	while (t2<seg_size);        // end the loop over middle points 
+				if (t0!=0)				// skip the contributions of the end points
+				pot0 += (PotEnergy(gatom,newcoords,pt0) - PotEnergy(gatom,MCCoords,pt0));
+		 	}   		  
+		 	while (t2<seg_size);		// end the loop over middle points 
 
 // inefficient version
 
-         	double deltav = (pot0-2.0*pot1);  // rho(0,1;tau) 
-         	deltav *= bpot_norm;
+		 	double deltav = (pot0-2.0*pot1);  // rho(0,1;tau) 
+		 	deltav *= bpot_norm;
  
-         	Accepted = false;
-       
-         	if (deltav<0.0)               Accepted = true;
-         	else if (exp(-deltav)>rnd3()) Accepted = true;
+		 	Accepted = false;
+	   
+		 	if (deltav<0.0)			   Accepted = true;
+		 	else if (exp(-deltav)>rnd3()) Accepted = true;
 
-         	if (!Accepted) break;
+		 	if (!Accepted) break;
 
-     	}  // END loop over levels        
+	 	}  // END loop over levels		
 
-     	MCTotal[type][MCMULTI] += 1.0;
-     
-     	if (Accepted)     
-     	{
-         	MCAccep[type][MCMULTI] += 1.0;
+	 	MCTotal[type][MCMULTI] += 1.0;
+	 
+	 	if (Accepted)	 
+	 	{
+		 	MCAccep[type][MCMULTI] += 1.0;
  
-         	for (int id=0;id<NDIM;id++)                // save new coordinates
-         	for (int it=time;it<=(time+seg_size);it++)    
-         	{  
-            	int pit = it % NumbTimes;                // periodicity in time 	       	
-            	MCCoords[id][offset+pit] = newcoords[id][offset+pit];
-         	}                                                           
-      	}	     
+		 	for (int id=0;id<NDIM;id++)				// save new coordinates
+		 	for (int it=time;it<=(time+seg_size);it++)	
+		 	{  
+				int pit = it % NumbTimes;				// periodicity in time 		   	
+				MCCoords[id][offset+pit] = newcoords[id][offset+pit];
+		 	}														   
+	  	}		 
 //-----------------------------------------------------------------------  
-//      END bisection 
+//	  END bisection 
 //-----------------------------------------------------------------------
   	}  // END loop over time slices/atoms
 }
@@ -340,41 +340,41 @@ void MCMolecularMovePIGS(int type)
 
   	for (int atom=0; atom<numb; atom++)
   	{
-    	int offset=MCAtom[type].offset+NumbTimes*atom;
-    	int gatom=offset/NumbTimes;
+		int offset=MCAtom[type].offset+NumbTimes*atom;
+		int gatom=offset/NumbTimes;
 
-    	for (int id=NDIMinit; id<NDIM; id++)	  // MOVE
-    	{
+		for (int id=NDIMinit; id<NDIM; id++)	  // MOVE
+		{
 			disp[id]=MCAtom[type].mcstep*(rnd1()-0.5);
-    		#pragma omp parallel for
-    		for (int it=0; it<NumbTimes; it++)
-    		{ 
-       			newcoords[id][offset+it]=MCCoords[id][offset+it];
-       			newcoords[id][offset+it]+=disp[id];
-    		}
-    	}
+			#pragma omp parallel for
+			for (int it=0; it<NumbTimes; it++)
+			{ 
+	   			newcoords[id][offset+it]=MCCoords[id][offset+it];
+	   			newcoords[id][offset+it]+=disp[id];
+			}
+		}
 
-    	double deltav=0.0;         // ACCEPT/REJECT
-    
-    	deltav+=(PotEnergyPIGS(gatom,newcoords)-PotEnergyPIGS(gatom,MCCoords));
+		double deltav=0.0;		 // ACCEPT/REJECT
+	
+		deltav+=(PotEnergyPIGS(gatom,newcoords)-PotEnergyPIGS(gatom,MCCoords));
 
-    	bool Accepted=false;
+		bool Accepted=false;
 
-    	if (deltav<0.0) Accepted=true;
-    	else if (exp(-deltav*MCTau)>rnd2()) Accepted=true;
+		if (deltav<0.0) Accepted=true;
+		else if (exp(-deltav*MCTau)>rnd2()) Accepted=true;
 
-    	MCTotal[type][MCMOLEC]+=1.0;  
-      
-    	if (Accepted)
-    	{
-       		MCAccep[type][MCMOLEC]+=1.0; 
+		MCTotal[type][MCMOLEC]+=1.0;  
+	  
+		if (Accepted)
+		{
+	   		MCAccep[type][MCMOLEC]+=1.0; 
 
-       		for (int id=NDIMinit; id<NDIM; id++)       // save accepted configuration	
-       		{
-       			#pragma omp parallel for
-       			for (int it=0; it<NumbTimes; it++) MCCoords[id][offset+it]=newcoords[id][offset+it];
-       		}
-    	}	     
+	   		for (int id=NDIMinit; id<NDIM; id++)	   // save accepted configuration	
+	   		{
+	   			#pragma omp parallel for
+	   			for (int it=0; it<NumbTimes; it++) MCCoords[id][offset+it]=newcoords[id][offset+it];
+	   		}
+		}		 
   	}   
 }
 
@@ -382,98 +382,98 @@ void MCBisectionMovePIGS(int type, int time)  // multilevel Metropolis
 {
 	int numb = MCAtom[type].numb;
 
-   	double mclambda = MCAtom[type].lambda;    
-   	int    mclevels = MCAtom[type].levels;  // number of levels
-   	int    seg_size = MCAtom[type].mlsegm;  // segmen size  
+   	double mclambda = MCAtom[type].lambda;	
+   	int	mclevels = MCAtom[type].levels;  // number of levels
+   	int	seg_size = MCAtom[type].mlsegm;  // segmen size  
 
 // initialize the end points
-   	int pit = (time+seg_size);  // No periodicity in time for PIGS     	//Tapas modified for PIGS
-	if (pit > (NumbTimes-1)) return;                              
+   	int pit = (time+seg_size);  // No periodicity in time for PIGS	 	//Tapas modified for PIGS
+	if (pit > (NumbTimes-1)) return;							  
 
-   	for (int atom=0;atom<numb;atom++)         // one atom to move only
+   	for (int atom=0;atom<numb;atom++)		 // one atom to move only
    	{
-      	int offset = MCAtom[type].offset + NumbTimes*atom;
-      	int gatom  = offset/NumbTimes;
+	  	int offset = MCAtom[type].offset + NumbTimes*atom;
+	  	int gatom  = offset/NumbTimes;
 
-      	for (int id=NDIMinit;id<NDIM;id++)             
-      	{	  
-         	newcoords[id][offset + time] = MCCoords[id][offset + time];
-         	newcoords[id][offset + pit]  = MCCoords[id][offset + pit];
-      	}
+	  	for (int id=NDIMinit;id<NDIM;id++)			 
+	  	{	  
+		 	newcoords[id][offset + time] = MCCoords[id][offset + time];
+		 	newcoords[id][offset + pit]  = MCCoords[id][offset + pit];
+	  	}
 
-      	double bnorm = 1.0/(mclambda*MCTau);  // variance for gaussian sampling 
+	  	double bnorm = 1.0/(mclambda*MCTau);  // variance for gaussian sampling 
 
-      	bool Accepted; 
+	  	bool Accepted; 
 
-      	int t0,t1,t2;
+	  	int t0,t1,t2;
 
-      	double pot0 = 0.0;  // potential, current  level
-      	double pot1 = 0.0;  // potential, previous level
-       	
-      	for (int level=0;level<mclevels;level++) // loop over bisection levels
-      	{	                                                          
-         	int level_seg_size = (int)pow(2.0,(mclevels-level));
+	  	double pot0 = 0.0;  // potential, current  level
+	  	double pot1 = 0.0;  // potential, previous level
+	   	
+	  	for (int level=0;level<mclevels;level++) // loop over bisection levels
+	  	{															  
+		 	int level_seg_size = (int)pow(2.0,(mclevels-level));
 
-         	double bkin_norm = bnorm/(double) level_seg_size;
-         	double bpot_norm = MCTau*(double)(level_seg_size/2);
+		 	double bkin_norm = bnorm/(double) level_seg_size;
+		 	double bpot_norm = MCTau*(double)(level_seg_size/2);
 	   
-         	pot1 = pot0;   // swap level potentials
-         	pot0 = 0.0;
+		 	pot1 = pot0;   // swap level potentials
+		 	pot0 = 0.0;
 	   
-         	t2 = 0;
-         	do             // loop over middle points
-         	{
-            	t0 =  t2;                   // left point
-            	t2 =  t0 + level_seg_size;  // right point	
-            	t1 = (t0 + t2)/2;           // middle point
+		 	t2 = 0;
+		 	do			 // loop over middle points
+		 	{
+				t0 =  t2;				   // left point
+				t2 =  t0 + level_seg_size;  // right point	
+				t1 = (t0 + t2)/2;		   // middle point
 
-            	int pt0 = (time + t0);	
-            	int pt1 = (time + t1);	
-            	int pt2 = (time + t2);	
+				int pt0 = (time + t0);	
+				int pt1 = (time + t1);	
+				int pt2 = (time + t2);	
 
 //  change the offset if exchange
  
-            	for (int id=NDIMinit;id<NDIM;id++)
-            	{  	   
-               		newcoords[id][offset+pt1]  = 0.5*(newcoords[id][offset+pt0]+newcoords[id][offset+pt2]);
-               		newcoords[id][offset+pt1] += gauss(bkin_norm);
-            	} 
-//---------------------------- the end point approximation    
+				for (int id=NDIMinit;id<NDIM;id++)
+				{  	   
+			   		newcoords[id][offset+pt1]  = 0.5*(newcoords[id][offset+pt0]+newcoords[id][offset+pt2]);
+			   		newcoords[id][offset+pt1] += gauss(bkin_norm);
+				} 
+//---------------------------- the end point approximation	
 
-            	pot0 += (PotEnergyPIGS(gatom,newcoords,pt1) - PotEnergyPIGS(gatom,MCCoords,pt1));
+				pot0 += (PotEnergyPIGS(gatom,newcoords,pt1) - PotEnergyPIGS(gatom,MCCoords,pt1));
   
-            	if (t0!=0)                // skip the contributions of the end points
-            	pot0 += (PotEnergyPIGS(gatom,newcoords,pt0) - PotEnergyPIGS(gatom,MCCoords,pt0));
-         	}   	      
-         	while (t2<seg_size);        // end the loop over middle points 
+				if (t0!=0)				// skip the contributions of the end points
+				pot0 += (PotEnergyPIGS(gatom,newcoords,pt0) - PotEnergyPIGS(gatom,MCCoords,pt0));
+		 	}   		  
+		 	while (t2<seg_size);		// end the loop over middle points 
 
 // inefficient version
 
-         	double deltav = (pot0-2.0*pot1);  // rho(0,1;tau) 
-         	deltav *= bpot_norm;
+		 	double deltav = (pot0-2.0*pot1);  // rho(0,1;tau) 
+		 	deltav *= bpot_norm;
  
-         	Accepted = false;
-       
-         	if (deltav<0.0)               Accepted = true;
-         	else if (exp(-deltav)>rnd3()) Accepted = true;
+		 	Accepted = false;
+	   
+		 	if (deltav<0.0)			   Accepted = true;
+		 	else if (exp(-deltav)>rnd3()) Accepted = true;
 
-         	if (!Accepted) break;
+		 	if (!Accepted) break;
 
-     	}  // END loop over levels        
+	 	}  // END loop over levels		
 
-     	MCTotal[type][MCMULTI] += 1.0;
-     
-     	if (Accepted)     
-     	{
-         	MCAccep[type][MCMULTI] += 1.0;
+	 	MCTotal[type][MCMULTI] += 1.0;
+	 
+	 	if (Accepted)	 
+	 	{
+		 	MCAccep[type][MCMULTI] += 1.0;
  
-         	for (int id=NDIMinit;id<NDIM;id++)                // save new coordinates
-         	for (int it=time;it<=(time+seg_size);it++)    
-         	{  
-            	int pit = it % NumbTimes;                // periodicity in time 	       	
-            	MCCoords[id][offset+pit] = newcoords[id][offset+pit];
-         	}                                                           
-      	}	     
+		 	for (int id=NDIMinit;id<NDIM;id++)				// save new coordinates
+		 	for (int it=time;it<=(time+seg_size);it++)	
+		 	{  
+				int pit = it % NumbTimes;				// periodicity in time 		   	
+				MCCoords[id][offset+pit] = newcoords[id][offset+pit];
+		 	}														   
+	  	}		 
   	}  // END loop over time slices/atoms
 }
 
@@ -481,123 +481,123 @@ void MCBisectionMoveExchange(int type, int time0)  // multilevel Metropolis
 {
    int numb = MCAtom[type].numb;
 
-   double mclambda = MCAtom[type].lambda;    
-   int    mclevels = MCAtom[type].levels;  // number of levels
-   int    seg_size = MCAtom[type].mlsegm;  // segment size  
+   double mclambda = MCAtom[type].lambda;	
+   int	mclevels = MCAtom[type].levels;  // number of levels
+   int	seg_size = MCAtom[type].mlsegm;  // segment size  
 
-   for (int atom=0;atom<numb;atom++)       // one atom to move only
+   for (int atom=0;atom<numb;atom++)	   // one atom to move only
    {
-      int offset0 = MCAtom[type].offset + NumbTimes*atom;
-      int offset1 = offset0;
+	  int offset0 = MCAtom[type].offset + NumbTimes*atom;
+	  int offset1 = offset0;
 
-      int time1 = time0 + seg_size;  // the end of the segment 
-      int timep = time1 % NumbTimes;
+	  int time1 = time0 + seg_size;  // the end of the segment 
+	  int timep = time1 % NumbTimes;
 
-      if (timep != time1)
-      offset1 = MCAtom[type].offset + NumbTimes*PIndex[atom];
+	  if (timep != time1)
+	  offset1 = MCAtom[type].offset + NumbTimes*PIndex[atom];
 
-      for (int id=0;id<NDIM;id++)   
-      {  
-         newcoords[id][offset0 + time0] = MCCoords[id][offset0 + time0];
-         newcoords[id][offset1 + timep] = MCCoords[id][offset1 + timep];
-      }                                                      
+	  for (int id=0;id<NDIM;id++)   
+	  {  
+		 newcoords[id][offset0 + time0] = MCCoords[id][offset0 + time0];
+		 newcoords[id][offset1 + timep] = MCCoords[id][offset1 + timep];
+	  }													  
 
-      double bnorm = 1.0/(mclambda*MCTau);  // variance for gaussian sampling 
+	  double bnorm = 1.0/(mclambda*MCTau);  // variance for gaussian sampling 
 
-      bool Accepted; 
+	  bool Accepted; 
 
-      int t0,t1,t2;
+	  int t0,t1,t2;
 
-      double pot0 = 0.0;  // potential, current  level
-      double pot1 = 0.0;  // potential, previous level
-       	
-      for (int level=0;level<mclevels;level++) // loop over bisection levels
-      {	                                                          
-         int level_seg_size = (int)pow(2.0,(mclevels-level));
+	  double pot0 = 0.0;  // potential, current  level
+	  double pot1 = 0.0;  // potential, previous level
+	   	
+	  for (int level=0;level<mclevels;level++) // loop over bisection levels
+	  {															  
+		 int level_seg_size = (int)pow(2.0,(mclevels-level));
 
-         double bkin_norm = bnorm/(double) level_seg_size;
-         double bpot_norm = MCTau*(double)(level_seg_size/2);
+		 double bkin_norm = bnorm/(double) level_seg_size;
+		 double bpot_norm = MCTau*(double)(level_seg_size/2);
 	   
-         pot1 = pot0;    // swap level potentials
-         pot0 = 0.0;
+		 pot1 = pot0;	// swap level potentials
+		 pot0 = 0.0;
 	   
-         t2 = 0;
-         do              // loop over middle points
-         {
-            t0 =  t2;                       // left point
-            t2 =  t0 + level_seg_size;      // right point	
-            t1 = (t0 + t2)/2;               // middle point
+		 t2 = 0;
+		 do			  // loop over middle points
+		 {
+			t0 =  t2;					   // left point
+			t2 =  t0 + level_seg_size;	  // right point	
+			t1 = (t0 + t2)/2;			   // middle point
 
-            int pt0 = (time0 + t0) % NumbTimes;	
-            int pt1 = (time0 + t1) % NumbTimes;	
-            int pt2 = (time0 + t2) % NumbTimes;	
+			int pt0 = (time0 + t0) % NumbTimes;	
+			int pt1 = (time0 + t1) % NumbTimes;	
+			int pt2 = (time0 + t2) % NumbTimes;	
 
-            int off0 = offset0; 
-            int off1 = offset0; 
-            int off2 = offset0; 
+			int off0 = offset0; 
+			int off1 = offset0; 
+			int off2 = offset0; 
  
-            if (pt0 != (time0 + t0))
-            off0 = offset1;
+			if (pt0 != (time0 + t0))
+			off0 = offset1;
  
-            if (pt1 != (time0 + t1))
-            off1 = offset1;
+			if (pt1 != (time0 + t1))
+			off1 = offset1;
 
-            if (pt2 != (time0 + t2))
-            off2 = offset1;
+			if (pt2 != (time0 + t2))
+			off2 = offset1;
 
 //  change the offset if exchange
  
-            for (int id=0;id<NDIM;id++)
-            {  	   
-               newcoords[id][off1+pt1]  = 0.5*(newcoords[id][off0+pt0] + newcoords[id][off2+pt2]);
-               newcoords[id][off1+pt1] += gauss(bkin_norm);
-            } 
+			for (int id=0;id<NDIM;id++)
+			{  	   
+			   newcoords[id][off1+pt1]  = 0.5*(newcoords[id][off0+pt0] + newcoords[id][off2+pt2]);
+			   newcoords[id][off1+pt1] += gauss(bkin_norm);
+			} 
 //---------------------------- the end point approximation
-     
-            int gatom0  = off0/NumbTimes;
-            int gatom1  = off1/NumbTimes;
+	 
+			int gatom0  = off0/NumbTimes;
+			int gatom1  = off1/NumbTimes;
 
-            pot0 += (PotEnergy(gatom0,newcoords,pt1) - PotEnergy(gatom0,MCCoords,pt1));
+			pot0 += (PotEnergy(gatom0,newcoords,pt1) - PotEnergy(gatom0,MCCoords,pt1));
   
-            if (t0!=0)                // skip the contributions of the end points
-            pot0 += (PotEnergy(gatom0,newcoords,pt0) - PotEnergy(gatom0,MCCoords,pt0));
-         }   	      
-         while (t2<seg_size);        // end the loop over middle points 
+			if (t0!=0)				// skip the contributions of the end points
+			pot0 += (PotEnergy(gatom0,newcoords,pt0) - PotEnergy(gatom0,MCCoords,pt0));
+		 }   		  
+		 while (t2<seg_size);		// end the loop over middle points 
 
 // inefficient version
 
-         double deltav = (pot0-2.0*pot1);  // rho(0,1;tau) 
-         deltav *= bpot_norm;
+		 double deltav = (pot0-2.0*pot1);  // rho(0,1;tau) 
+		 deltav *= bpot_norm;
  
-         Accepted = false;
-       
-         if (deltav<0.0)               Accepted = true;
-         else if (exp(-deltav)>rnd3()) Accepted = true;
+		 Accepted = false;
+	   
+		 if (deltav<0.0)			   Accepted = true;
+		 else if (exp(-deltav)>rnd3()) Accepted = true;
 
-         if (!Accepted) break;
+		 if (!Accepted) break;
 
-     }  // END loop over levels        
+	 }  // END loop over levels		
 
-     MCTotal[type][MCMULTI] += 1.0;
-     
-     if (Accepted)     
-     {
-         MCAccep[type][MCMULTI] += 1.0;
+	 MCTotal[type][MCMULTI] += 1.0;
+	 
+	 if (Accepted)	 
+	 {
+		 MCAccep[type][MCMULTI] += 1.0;
  
-         for (int id=0;id<NDIM;id++)                // save new coordinates
-         for (int it=time0;it<=time1;it++)    
-         {  
-            int pit = it % NumbTimes;               // periodicity in time
+		 for (int id=0;id<NDIM;id++)				// save new coordinates
+		 for (int it=time0;it<=time1;it++)	
+		 {  
+			int pit = it % NumbTimes;			   // periodicity in time
  	
-            int offset = offset0;
-            if (pit != it)
-            offset = offset1;
+			int offset = offset0;
+			if (pit != it)
+			offset = offset1;
 
-            MCCoords[id][offset+pit] = newcoords[id][offset+pit];
-         }                                                           
-      }	     
+			MCCoords[id][offset+pit] = newcoords[id][offset+pit];
+		 }														   
+	  }		 
 //-----------------------------------------------------------------------  
-//      END bisection 
+//	  END bisection 
 //-----------------------------------------------------------------------
   }  // END loop over time slices/atoms
 }
@@ -607,7 +607,7 @@ void MCMolecularMoveNaiveNorm(int type)
    	double MCTransChunkTot = 0.0;
    	double MCTransChunkAcp = 0.0;
 
-   	RngStream Rng[omp_get_num_procs()];     // initialize a parallel RNG named "Rng"
+   	RngStream Rng[omp_get_num_procs()];	 // initialize a parallel RNG named "Rng"
    	double rand1;
 	int offset, gatom;
 
@@ -616,7 +616,7 @@ void MCMolecularMoveNaiveNorm(int type)
 		for(int atom0=0;atom0<MCAtom[type].numb;atom0++)
 		{
 			offset=MCAtom[type].offset+(NumbTimes*atom0);
-			gatom=offset/NumbTimes;    
+			gatom=offset/NumbTimes;	
 			rand1=runif(Rng);
 			MCTransLinStepPIGSNorm(it,offset,gatom,type,rand1,MCTransChunkTot,MCTransChunkAcp);
 		}
@@ -635,8 +635,8 @@ void MCTransLinStepPIGSNorm(int it1, int offset, int gatom, int type, double ran
 	int t1 = offset + it1;
 	int t2 = offset + it2;
 
-    RngStream Rng[omp_get_num_procs()];     // initialize a parallel RNG named "Rng"
-	double mclambda = MCAtom[type].lambda;    
+	RngStream Rng[omp_get_num_procs()];	 // initialize a parallel RNG named "Rng"
+	double mclambda = MCAtom[type].lambda;	
 	double sigma= sqrt(2.0*mclambda*MCTau);
 	double muX, muY, muZ;
 
@@ -672,11 +672,11 @@ void MCTransLinStepPIGSNorm(int it1, int offset, int gatom, int type, double ran
 
 	double pot_old=PotEnergyPIGS(gatom,MCCoords,it1);
 	double pot_new=PotEnergyPIGS(gatom,newcoords,it1);
-     
+	 
 	double rd = exp(-MCTau*(pot_new-pot_old));
 
 	bool Accepted = false;
-	if (rd>1.0)        Accepted = true;
+	if (rd>1.0)		Accepted = true;
 	else if (rd>rand1) Accepted = true;
 
 	MCTransChunkTot +=1.0;
@@ -684,7 +684,7 @@ void MCTransLinStepPIGSNorm(int it1, int offset, int gatom, int type, double ran
 	{
 		MCTransChunkAcp +=1.0;
 		for (int id=NDIMinit;id<NDIM;id++) MCCoords[id][t1]=newcoords[id][t1];
-	}	      
+	}		  
 }
 
 void MCMolecularMoveNaive(int type)
@@ -692,7 +692,7 @@ void MCMolecularMoveNaive(int type)
    	double MCTransChunkTot = 0.0;
    	double MCTransChunkAcp = 0.0;
 
-   	RngStream Rng[omp_get_num_procs()];     // initialize a parallel RNG named "Rng"
+   	RngStream Rng[omp_get_num_procs()];	 // initialize a parallel RNG named "Rng"
    	double rand1,rand2,rand3,rand4;
 	int offset, gatom;
 
@@ -701,7 +701,7 @@ void MCMolecularMoveNaive(int type)
 		for(int atom0=0;atom0<MCAtom[type].numb;atom0++)
 		{
 			offset=MCAtom[type].offset+(NumbTimes*atom0);   
-			gatom=offset/NumbTimes;    
+			gatom=offset/NumbTimes;	
 			rand1=runif(Rng);
 			rand2=runif(Rng);
 			rand3=runif(Rng);
@@ -719,7 +719,7 @@ void MCTransLinStepPIGS(int it1, int offset, int gatom, int type, double rand1, 
 	int it0=(it1-1);
 	int it2=(it1+1);
 
-	if (it0<0)          it0 += NumbTimes; // NumbTimes - 1
+	if (it0<0)		  it0 += NumbTimes; // NumbTimes - 1
 	if (it2>=NumbTimes) it2 -= NumbTimes; // 0
 	  
 	int t0 = offset + it0;
@@ -736,14 +736,14 @@ void MCTransLinStepPIGS(int it1, int offset, int gatom, int type, double rand1, 
 	double pot_old=PotEnergyPIGS(gatom,MCCoords,it1);
 	double dens_new=GetTransDensityPIGS(it1,t0,t1,t2,type,newcoords);
 	double pot_new=PotEnergyPIGS(gatom,newcoords,it1);
-     
+	 
 	double rd;
 	if (dens_old>RZERO) rd=dens_new/dens_old;
 	else rd = 1.0;
 	rd *= exp(-MCTau*(pot_new-pot_old));
 
 	bool Accepted = false;
-	if (rd>1.0)        Accepted = true;
+	if (rd>1.0)		Accepted = true;
 	else if (rd>rand4) Accepted = true;
 
 	MCTransChunkTot +=1.0;
@@ -751,7 +751,7 @@ void MCTransLinStepPIGS(int it1, int offset, int gatom, int type, double rand1, 
 	{
 		MCTransChunkAcp +=1.0;
 		for (int id=0;id<NDIM;id++) MCCoords[id][t1]=newcoords[id][t1];
-	}	      
+	}		  
 }
 
 double GetTransDensityPIGS(int it1, int t0, int t1, int t2, int type,  double **pos)
@@ -760,7 +760,7 @@ double GetTransDensityPIGS(int it1, int t0, int t1, int t2, int type,  double **
 	double dens=1.0;
 	double dr[NDIM];
 	
-	double mclambda = MCAtom[type].lambda;    
+	double mclambda = MCAtom[type].lambda;	
 	double sigma=4.0*mclambda*MCTau;
 	if (it1==0) {
 		dr2=0.0;
@@ -807,7 +807,7 @@ double Gauss(double mean2, double sigma)
 
 void MCRotationsMove(int type) // update all time slices for rotational degrees of freedom
 {
-	const char *_proc_=__func__;    //  MCRotationsMove() 
+	const char *_proc_=__func__;	//  MCRotationsMove() 
    	if (type != IMTYPE) nrerror(_proc_,"Wrong impurity type");
 
    	if (NDIM != 3)
@@ -817,7 +817,7 @@ void MCRotationsMove(int type) // update all time slices for rotational degrees 
    	double MCRotChunkTot = 0.0;
    	double MCRotChunkAcp = 0.0;
 
-   	RngStream Rng[omp_get_num_procs()];     // initialize a parallel RNG named "Rng"
+   	RngStream Rng[omp_get_num_procs()];	 // initialize a parallel RNG named "Rng"
    	double rand1,rand2,rand3;
 
 #pragma omp parallel for reduction(+: MCRotChunkTot,MCRotChunkAcp) private(rand1,rand2,rand3)
@@ -826,7 +826,7 @@ void MCRotationsMove(int type) // update all time slices for rotational degrees 
 		for(int atom0=0;atom0<MCAtom[type].numb;atom0++)
 		{
 			int offset=MCAtom[type].offset+(NumbTimes*atom0);   // the same offset for rotational
-			int gatom=offset/NumbTimes;    // and translational degrees of freedom
+			int gatom=offset/NumbTimes;	// and translational degrees of freedom
 			rand1=runif(Rng);
 			rand2=runif(Rng);
 			rand3=runif(Rng);
@@ -851,7 +851,7 @@ void MCRotationsMove(int type) // update all time slices for rotational degrees 
 		for(int atom0=0;atom0<MCAtom[type].numb;atom0++)
 		{
 			int offset=MCAtom[type].offset+(NumbTimes*atom0);   // the same offset for rotational
-			int gatom=offset/NumbTimes;    // and translational degrees of freedom
+			int gatom=offset/NumbTimes;	// and translational degrees of freedom
  			rand1=runif(Rng);
 			rand2=runif(Rng);
 			rand3=runif(Rng);
@@ -881,7 +881,7 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
 
-   	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1 that refers to the last bead
+   	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1 that refers to the last bead
    	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0 that refers to the first bead
 
    	int t0 = offset + it0;
@@ -895,17 +895,24 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 	EulangOld[CTH] = acos(cost);
 	EulangOld[CHI] = 0.0;
 
-   	cost += (step*(rand1-0.5));
-   	phi  += (step*(rand2-0.5));
+	cost += step * (rand1 - 0.5);
+	phi  += step * (rand2 - 0.5);
 
-   	if (cost >  1.0) cost = 2.0 - cost;
-   	if (cost < -1.0) cost = -2.0 - cost;
-
-	if (abs(cost) > 2.0) 
+	// Apply reflecting boundary conditions
+	while (cost > 1.0 || cost < -1.0)
 	{
-		nrerror(_proc_,"Either the upper or the lower limit of cos(theta) is exceeded.");
-        cerr<<"The absolute value of it is "<<cost<<endl;
-		exit(0);
+		if (cost > 1.0)
+			cost = 2.0 - cost;
+		else if (cost < -1.0)
+			cost = -2.0 - cost;
+	}
+
+	// Numerical validation
+	if (std::abs(cost) > 1.0 + 1.0e-12)
+	{
+		nrerror(_proc_, "cos(theta) is outside the allowed range [-1, 1].");
+		cerr << "Computed cos(theta): " << cost << endl;
+		exit(EXIT_FAILURE);
 	}
 
 	EulangNew[PHI] = phi;
@@ -927,8 +934,8 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 
    	for (int id=0;id<NDIM;id++)
    	{
-      	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
-      	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
+	  	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
+	  	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
    	}
 
    	double dens_old;
@@ -938,22 +945,22 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 
 	if(RotDenType == 0)
 	{
-        dens_old = SRotDens(p0,type)*SRotDens(p1,type);
+		dens_old = SRotDens(p0,type)*SRotDens(p1,type);
 	}
-    else if(RotDenType == 1)
-    {
-        rsline_(&X_Rot,&p0,&MCRotTau,&rho1,&erot);
-        rsline_(&X_Rot,&p1,&MCRotTau,&rho2,&erot);
-        dens_old = rho1+rho2;
-    }
+	else if(RotDenType == 1)
+	{
+		rsline_(&X_Rot,&p0,&MCRotTau,&rho1,&erot);
+		rsline_(&X_Rot,&p1,&MCRotTau,&rho2,&erot);
+		dens_old = rho1+rho2;
+	}
 
    if (fabs(dens_old)<RZERO) dens_old = 0.0;
    if (dens_old<0.0 && RotDenType == 0) nrerror("Rotational Moves: ","Negative rot density");
 
    double pot_old  = 0.0;
 
-   int itr0 = it1  * RotRatio;     // interval to average over
-   int itr1 = itr0 + RotRatio;     // translational time slices
+   int itr0 = it1  * RotRatio;	 // interval to average over
+   int itr1 = itr0 + RotRatio;	 // translational time slices
 
    	for (int it=itr0;it<itr1;it++)  // average over tr time slices
 	{
@@ -969,15 +976,15 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 
    for (int id=0;id<NDIM;id++)
    {
-       p0 += (MCCosine[id][t0]*newcoords[id][t1]);
-       p1 += (newcoords[id][t1]*MCCosine[id][t2]);
+	   p0 += (MCCosine[id][t0]*newcoords[id][t1]);
+	   p1 += (newcoords[id][t1]*MCCosine[id][t2]);
    }
 
    double dens_new;
 
 	if(RotDenType == 0)
 	{
-        dens_new = SRotDens(p0,type)*SRotDens(p1,type);
+		dens_new = SRotDens(p0,type)*SRotDens(p1,type);
 	}
 	else if(RotDenType == 1)
 	{
@@ -1015,7 +1022,7 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 	bool Accepted = false;
 	if(RotDenType == 0)
 	{
-		if (rd>1.0)         Accepted = true;
+		if (rd>1.0)		 Accepted = true;
 		//else if (rd>rnd7()) Accepted = true;
 		else if (rd>rand3) Accepted = true;
 	}
@@ -1023,7 +1030,7 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 	{
 		if (rd > 0.0)   Accepted = true;
 		//else if (rd > log(rnd7())) Accepted = true;
-    	else if (rd > log(rand3)) Accepted = true;
+		else if (rd > log(rand3)) Accepted = true;
 	}
 
 	MCRotChunkTot += 1.0;
@@ -1036,7 +1043,7 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 		MCAngles[PHI][t1] = phi;
 
 		for (int id=0;id<NDIM;id++)
-    		MCCosine[id][t1] = newcoords[id][t1];
+			MCCosine[id][t1] = newcoords[id][t1];
 	}
 
 }
@@ -1047,7 +1054,7 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
 
-   	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1 that refers to the last bead
+   	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1 that refers to the last bead
    	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0 that refers to the first bead
 
    	int t0 = offset + it0;
@@ -1070,7 +1077,7 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 	if (abs(cost) > 2.0) 
 	{
 		nrerror(_proc_,"Either the upper or the lower limit of cos(theta) is exceeded.");
-        cerr<<"The absolute value of it is "<<cost<<endl;
+		cerr<<"The absolute value of it is "<<cost<<endl;
 		exit(0);
 	}
 
@@ -1093,8 +1100,8 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 
    	for (int id=0;id<NDIM;id++)
    	{
-      	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
-      	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
+	  	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
+	  	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
    	}
 
    	double dens_old;
@@ -1104,27 +1111,27 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 
 	if(RotDenType == 0)
 	{
-        if ((it1 == 0) || (it1 == (NumbRotTimes - 1)))
-        {
-            if (it1 == 0) dens_old = SRotDens(p1, type);
-            else dens_old = SRotDens(p0, type);
-        }
-        else dens_old = SRotDens(p0,type)*SRotDens(p1,type);
+		if ((it1 == 0) || (it1 == (NumbRotTimes - 1)))
+		{
+			if (it1 == 0) dens_old = SRotDens(p1, type);
+			else dens_old = SRotDens(p0, type);
+		}
+		else dens_old = SRotDens(p0,type)*SRotDens(p1,type);
 	}
-    else if(RotDenType == 1)
-    {
-        rsline_(&X_Rot,&p0,&MCRotTau,&rho1,&erot);
-        rsline_(&X_Rot,&p1,&MCRotTau,&rho2,&erot);
-        dens_old = rho1+rho2;
-    }
+	else if(RotDenType == 1)
+	{
+		rsline_(&X_Rot,&p0,&MCRotTau,&rho1,&erot);
+		rsline_(&X_Rot,&p1,&MCRotTau,&rho2,&erot);
+		dens_old = rho1+rho2;
+	}
 
    if (fabs(dens_old)<RZERO) dens_old = 0.0;
    if (dens_old<0.0 && RotDenType == 0) nrerror("Rotational Moves: ","Negative rot density");
 
    double pot_old  = 0.0;
 
-   int itr0 = it1  * RotRatio;     // interval to average over
-   int itr1 = itr0 + RotRatio;     // translational time slices
+   int itr0 = it1  * RotRatio;	 // interval to average over
+   int itr1 = itr0 + RotRatio;	 // translational time slices
 
    	for (int it=itr0;it<itr1;it++)  // average over tr time slices
 	{
@@ -1139,20 +1146,20 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 
    for (int id=0;id<NDIM;id++)
    {
-       p0 += (MCCosine[id][t0]*newcoords[id][t1]);
-       p1 += (newcoords[id][t1]*MCCosine[id][t2]);
+	   p0 += (MCCosine[id][t0]*newcoords[id][t1]);
+	   p1 += (newcoords[id][t1]*MCCosine[id][t2]);
    }
 
    double dens_new;
 
 	if(RotDenType == 0)
 	{
-        if ((it1 == 0) || (it1 == (NumbRotTimes - 1)))
-        {
-            if (it1 == 0) dens_new = SRotDens(p1, type);
-            else dens_new = SRotDens(p0, type);
-        }
-        else dens_new = SRotDens(p0,type)*SRotDens(p1,type);
+		if ((it1 == 0) || (it1 == (NumbRotTimes - 1)))
+		{
+			if (it1 == 0) dens_new = SRotDens(p1, type);
+			else dens_new = SRotDens(p0, type);
+		}
+		else dens_new = SRotDens(p0,type)*SRotDens(p1,type);
 	}
 	else if(RotDenType == 1)
 	{
@@ -1189,7 +1196,7 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 	bool Accepted = false;
 	if(RotDenType == 0)
 	{
-		if (rd>1.0)         Accepted = true;
+		if (rd>1.0)		 Accepted = true;
 		//else if (rd>rnd7()) Accepted = true;
 		else if (rd>rand3) Accepted = true;
 	}
@@ -1197,7 +1204,7 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 	{
 		if (rd > 0.0)   Accepted = true;
 		//else if (rd > log(rnd7())) Accepted = true;
-    	else if (rd > log(rand3)) Accepted = true;
+		else if (rd > log(rand3)) Accepted = true;
 	}
 
 	MCRotChunkTot += 1.0;
@@ -1210,7 +1217,7 @@ void MCRotLinStepPIGS(int it1,int offset,int gatom,int type,double step,double r
 		MCAngles[PHI][t1] = phi;
 
 		for (int id=0;id<NDIM;id++)
-    		MCCosine[id][t1] = newcoords[id][t1];
+			MCCosine[id][t1] = newcoords[id][t1];
 	}
 
 }
@@ -1220,106 +1227,106 @@ double PotRotEnergyPIGS(int atom0, double *Eulang0, int it, int type)
 	int offset0 =  NumbTimes*atom0;
 	int t0  = offset0 + it;
 
-    double weight=1.0;
-    if ((it == 0) || (it == (NumbRotTimes - 1))) weight = 0.5;
+	double weight=1.0;
+	if ((it == 0) || (it == (NumbRotTimes - 1))) weight = 0.5;
 
 	double spot = 0.0;
 	if ( (MCAtom[type].molecule == 4) && (MCAtom[type].numb > 1) )
 	{
-        for (int atom1 = 0; atom1 < NumbAtoms; atom1++)
-        if (atom1 != atom0)                    
-        {
-            int offset1 = NumbTimes*atom1;
-            int t1  = offset1 + it;
+		for (int atom1 = 0; atom1 < NumbAtoms; atom1++)
+		if (atom1 != atom0)					
+		{
+			int offset1 = NumbTimes*atom1;
+			int t1  = offset1 + it;
 
-	        string stype = MCAtom[type].type;
+			string stype = MCAtom[type].type;
 			/*
 			if (stype == H2)
-	        {
+			{
 				double cosine[NDIM][NumbAtoms*NumbRotTimes];
 				cosine[0][t0] = sin(Eulang0[CTH])*cos(Eulang0[PHI]);
 				cosine[1][t0] = sin(Eulang0[CTH])*sin(Eulang0[PHI]);
 				cosine[2][t0] = cos(Eulang0[CTH]);
-                double s1 = 0.0;
-                double s2 = 0.0;
-                double dr2 = 0.0;
+				double s1 = 0.0;
+				double s2 = 0.0;
+				double dr2 = 0.0;
 				double dr[NDIM];
 
-                for (int id=0;id<NDIM;id++)
-                {
-                    dr[id]  = (MCCoords[id][t0] - MCCoords[id][t1]);
-                    dr2    += (dr[id]*dr[id]);
-                    double cst1 = (MCCoords[id][t1] - MCCoords[id][t0])*cosine[id][t0];
-                    double cst2 = (MCCoords[id][t1] - MCCoords[id][t0])*MCCosine[id][t1];
-                    s1 += cst1;
-                    s2 += cst2;
-                }
-                double r = sqrt(dr2);
-                double th1 = acos(s1/r);
-                double th2 = acos(s2/r);
+				for (int id=0;id<NDIM;id++)
+				{
+					dr[id]  = (MCCoords[id][t0] - MCCoords[id][t1]);
+					dr2	+= (dr[id]*dr[id]);
+					double cst1 = (MCCoords[id][t1] - MCCoords[id][t0])*cosine[id][t0];
+					double cst2 = (MCCoords[id][t1] - MCCoords[id][t0])*MCCosine[id][t1];
+					s1 += cst1;
+					s2 += cst2;
+				}
+				double r = sqrt(dr2);
+				double th1 = acos(s1/r);
+				double th2 = acos(s2/r);
 
-                double b1[NDIM];
-                double b2[NDIM];
-                double b3[NDIM];
-                for (int id=0;id<NDIM;id++)
-                {
-                    b1[id] = cosine[id][t0];
-                    b2[id] = (MCCoords[id][t1] - MCCoords[id][t0])/r;
-                    b3[id] = MCCosine[id][t1];
-                }
-                VectorNormalisation(b1);
-                VectorNormalisation(b2);
-                VectorNormalisation(b3);
+				double b1[NDIM];
+				double b2[NDIM];
+				double b3[NDIM];
+				for (int id=0;id<NDIM;id++)
+				{
+					b1[id] = cosine[id][t0];
+					b2[id] = (MCCoords[id][t1] - MCCoords[id][t0])/r;
+					b3[id] = MCCosine[id][t1];
+				}
+				VectorNormalisation(b1);
+				VectorNormalisation(b2);
+				VectorNormalisation(b3);
 
-                //Calculation of dihedral angle 
-                double n1[NDIM];
-                double n2[NDIM];
-                double mm[NDIM];
+				//Calculation of dihedral angle 
+				double n1[NDIM];
+				double n2[NDIM];
+				double mm[NDIM];
 
-                CrossProduct(b2, b1, n1);
-                CrossProduct(b2, b3, n2);
-                CrossProduct(b2, n2, mm);
+				CrossProduct(b2, b1, n1);
+				CrossProduct(b2, b3, n2);
+				CrossProduct(b2, n2, mm);
 
-                double xx = DotProduct(n1, n2);
-                double yy = DotProduct(n1, mm);
+				double xx = DotProduct(n1, n2);
+				double yy = DotProduct(n1, mm);
 
-                double phi = atan2(yy, xx);
-                if (phi<0.0) phi += 2.0*M_PI;
+				double phi = atan2(yy, xx);
+				if (phi<0.0) phi += 2.0*M_PI;
 
-                //Dihedral angle calculation is completed here
-                double r1 = 0.74;// bond length in Angstrom
+				//Dihedral angle calculation is completed here
+				double r1 = 0.74;// bond length in Angstrom
 				r1 /= BOHRRADIUS;
-                double r2 = r1;// bond length in bohr
-                double rd = r/BOHRRADIUS;
-                double potl;
-                vh2h2_(&rd, &r1, &r2, &th1, &th2, &phi, &potl);
-                spot += weight*potl*CMRECIP2KL;
+				double r2 = r1;// bond length in bohr
+				double rd = r/BOHRRADIUS;
+				double potl;
+				vh2h2_(&rd, &r1, &r2, &th1, &th2, &phi, &potl);
+				spot += weight*potl*CMRECIP2KL;
 			}  //stype
 			*/
 
-		    if (stype == HF )
-            {
+			if (stype == HF )
+			{
 				double Eulang1[NDIM];
 				Eulang1[PHI] = MCAngles[PHI][t1];
-        		Eulang1[CTH] = acos(MCAngles[CTH][t1]);
-        		Eulang1[CHI] = 0.0;
-        		spot += weight*PotFunc(atom0, atom1, Eulang0, Eulang1, it);
-            }  //stype
-        } //loop over atom1 (molecules)
-    } // for multiple rotors
+				Eulang1[CTH] = acos(MCAngles[CTH][t1]);
+				Eulang1[CHI] = 0.0;
+				spot += weight*PotFunc(atom0, atom1, Eulang0, Eulang1, it);
+			}  //stype
+		} //loop over atom1 (molecules)
+	} // for multiple rotors
 
 	if ( (MCAtom[type].molecule == 4) && (MCAtom[type].numb == 1) )
 	{
-        spot = weight*PotFunc(Eulang0);
-    }
-    double spot_cage = 0.0;
+		spot = weight*PotFunc(Eulang0);
+	}
+	double spot_cage = 0.0;
 #ifdef CAGEPOT
 	double coordsXYZ[NDIM];
 	for (int id = 0; id < NDIM; id++) coordsXYZ[id] = MCCoords[id][t0];
-    spot_cage = weight*PotFuncCage(coordsXYZ,Eulang0);
+	spot_cage = weight*PotFuncCage(coordsXYZ,Eulang0);
 #endif
 	double spotReturn = (spot + spot_cage);
-    return spotReturn;
+	return spotReturn;
 }
 
 void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double rand1,double rand2,double rand3,double &MCRotChunkTot,double &MCRotChunkAcp, string Distribution)
@@ -1327,7 +1334,7 @@ void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double r
 	int it0 = (it1 - 1);
    	int it2 = (it1 + 1);
 
-   	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1
+   	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1
    	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0
 
    	int t0 = offset + it0;
@@ -1349,7 +1356,7 @@ void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double r
    	if (cost<-1.0) cost=-2.0-cost;
 	if (abs(cost) > 2.0) 
 	{
-        cout<<"Upper or lower limit of cost is excided " << cost<<endl;
+		cout<<"Upper or lower limit of cost is excided " << cost<<endl;
 		exit(0);
 	}
 
@@ -1382,8 +1389,8 @@ void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double r
 
    	for (int id=0;id<NDIM;id++)
    	{
-      	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
-      	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
+	  	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
+	  	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
    	}
 
    	double dens_old;
@@ -1395,7 +1402,7 @@ void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double r
 	else dens_old = SRotDens(p0,type)*SRotDens(p1,type);
 	
 	int beadMminus1 = (((NumbRotTimes-1)/2)-1);
-	int beadM       = ((NumbRotTimes-1)/2);
+	int beadM	   = ((NumbRotTimes-1)/2);
 	if (((it1==beadM) || (it1==beadMminus1)) && ((gatom >= particleA1Min) && (gatom <= particleA2Max)))
 	{
 		if (ENT_ALGR == RATIOTRICK)
@@ -1427,8 +1434,8 @@ void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double r
 //
    	double pot_old  = 0.0;
 
-   	int itr0=it1*RotRatio;     // interval to average over
-   	int itr1=itr0+RotRatio;     // translational time slices
+   	int itr0=it1*RotRatio;	 // interval to average over
+   	int itr1=itr0+RotRatio;	 // translational time slices
 
    	for (int it=itr0;it<itr1;it++)  // average over tr time slices
 	{
@@ -1443,8 +1450,8 @@ void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double r
 
    	for (int id=0;id<NDIM;id++)
    	{
-       	p0 += (MCCosine[id][t0]*newcoords[id][t1]);
-       	p1 += (newcoords[id][t1]*MCCosine[id][t2]);
+	   	p0 += (MCCosine[id][t0]*newcoords[id][t1]);
+	   	p1 += (newcoords[id][t1]*MCCosine[id][t2]);
    	}
 
    	double dens_new;
@@ -1499,7 +1506,7 @@ void MCRotLinStepSwap(int it1,int offset,int gatom,int type,double step,double r
 	rd *= exp(-MCTau*(pot_new-pot_old));
 
 	bool Accepted = false;
-	if (rd>1.0)         Accepted = true;
+	if (rd>1.0)		 Accepted = true;
 	else if (rd>rand3) Accepted = true;
 
 	MCRotChunkTot += 1.0;
@@ -1563,62 +1570,62 @@ double PotRotEnergySwap(int iRefAtom, int atom0, const double *Eulang0, int it, 
 	int type0   =  MCType[atom0];
 	double spot, spotSwap;
 
-    double weight, weight1;
+	double weight, weight1;
 	weight = 1.0;
-    if ((it == 0) || (it == (NumbRotTimes - 1))) weight = 0.5;
+	if ((it == 0) || (it == (NumbRotTimes - 1))) weight = 0.5;
 
 	if ((MCAtom[type0].molecule == 4) && (MCAtom[type0].numb > 1))
 	{
-	    int offset0 = atom0*NumbTimes;
-        int t0 = offset0 + it;
+		int offset0 = atom0*NumbTimes;
+		int t0 = offset0 + it;
 
 		int atom1Init, NumbAtoms1;
 
-   	    int particleA1Min = 0;
-   	    int particleA1Max = 0;
-   	    int particleA2Min = 0;
-   	    int particleA2Max = 0;
+   		int particleA1Min = 0;
+   		int particleA1Max = 0;
+   		int particleA2Min = 0;
+   		int particleA2Max = 0;
 		GetIndex(iRefAtom, type0, particleA1Min, particleA1Max, particleA2Min, particleA2Max);
 
-        if (atom0 <= particleA1Max) {
-            atom1Init  = 0;
-            NumbAtoms1 = (particleA1Max+1);
-        }
-        else {
-            atom1Init  = particleA2Min;
-            NumbAtoms1 = NumbAtoms;
-        }
+		if (atom0 <= particleA1Max) {
+			atom1Init  = 0;
+			NumbAtoms1 = (particleA1Max+1);
+		}
+		else {
+			atom1Init  = particleA2Min;
+			NumbAtoms1 = NumbAtoms;
+		}
 
-        spot = 0.0;
-        for (int atom1=atom1Init; atom1<NumbAtoms1; atom1++) {
-        if (atom1 != atom0)                    
-        {
-            int offset1=atom1*NumbTimes;
-            int t1=offset1+it;
+		spot = 0.0;
+		for (int atom1=atom1Init; atom1<NumbAtoms1; atom1++) {
+		if (atom1 != atom0)					
+		{
+			int offset1=atom1*NumbTimes;
+			int t1=offset1+it;
 
-	        string stype=MCAtom[type0].type;
-		    if (stype == HF )
-            {
+			string stype=MCAtom[type0].type;
+			if (stype == HF )
+			{
 				double Eulang1[3];
 				Eulang1[PHI] = MCAngles[PHI][t1];
-                Eulang1[CTH] = acos(MCAngles[CTH][t1]);
-                Eulang1[CHI] = 0.0;
+				Eulang1[CTH] = acos(MCAngles[CTH][t1]);
+				Eulang1[CHI] = 0.0;
 
 				weight1 = 1.0;
 				if ((Distribution == "Swap") || ((Distribution == "unSwap") && (RefAtom >= 2) && (ENT_ALGR == RATIOTRICK))) 
 				{
 					if (((atom0 < particleA1Min) || (atom0 > particleA2Max)) && ((atom1 >= particleA1Min) && (atom1 <= particleA2Max)))
-            		{
-           				if (it == ((NumbRotTimes-1)/2)) weight1=0.5;
-            		} 
-            		if (((atom0 >= particleA1Min) && (atom0 <= particleA2Max)) && ((atom1 < particleA1Min) || (atom1 > particleA2Max)))
-            		{
-            			if (it == ((NumbRotTimes-1)/2)) weight1 = 0.5;
-	            	} 
+					{
+		   				if (it == ((NumbRotTimes-1)/2)) weight1=0.5;
+					} 
+					if (((atom0 >= particleA1Min) && (atom0 <= particleA2Max)) && ((atom1 < particleA1Min) || (atom1 > particleA2Max)))
+					{
+						if (it == ((NumbRotTimes-1)/2)) weight1 = 0.5;
+					} 
 				}
 				spot += weight*weight1*PotFunc(atom0, atom1, Eulang0, Eulang1, it);
-            }  //stype
-        } //loop over atom1 (molecules)
+			}  //stype
+		} //loop over atom1 (molecules)
 		}
 		spotSwap = 0.0;
 		if ((Distribution == "Swap") || ((Distribution == "unSwap") && (RefAtom >= 2) && (ENT_ALGR == RATIOTRICK)))
@@ -1627,81 +1634,81 @@ double PotRotEnergySwap(int iRefAtom, int atom0, const double *Eulang0, int it, 
 			{
 				int atomSwapMin, atomSwapMax;
 				if (atom0 < particleA1Min)
-    	   		{
+		   		{
 					atomSwapMin = particleA2Min;
-                	atomSwapMax = (particleA2Max + 1);
+					atomSwapMax = (particleA2Max + 1);
 				}
 				if (atom0 > particleA2Max)
-    	   		{
+		   		{
 					atomSwapMin = particleA1Min;
-                	atomSwapMax = (particleA1Max + 1);
+					atomSwapMax = (particleA1Max + 1);
 				}
-	    		if ((atom0 >= particleA1Min) && (atom0 <= particleA1Max))
-       	    	{
-			    	atomSwapMin = (particleA2Max + 1);
-                	atomSwapMax = NumbAtoms;
-		    	}
-     			if ((atom0 >= particleA2Min) && (atom0 <= particleA2Max))
-         		{
-	     			atomSwapMin = 0;
-                	atomSwapMax = particleA1Min;
-		    	}
+				if ((atom0 >= particleA1Min) && (atom0 <= particleA1Max))
+	   			{
+					atomSwapMin = (particleA2Max + 1);
+					atomSwapMax = NumbAtoms;
+				}
+	 			if ((atom0 >= particleA2Min) && (atom0 <= particleA2Max))
+		 		{
+		 			atomSwapMin = 0;
+					atomSwapMax = particleA1Min;
+				}
 				spotSwap = 0.0;
-     			for (int atomSwap = atomSwapMin; atomSwap < atomSwapMax; atomSwap++)
-	    		{
-                	int offsetSwap = NumbTimes*atomSwap;
-                	int tSwap  = offsetSwap + it;
-	        		string stype = MCAtom[type0].type;
-                	if (stype == HF )
-                	{
+	 			for (int atomSwap = atomSwapMin; atomSwap < atomSwapMax; atomSwap++)
+				{
+					int offsetSwap = NumbTimes*atomSwap;
+					int tSwap  = offsetSwap + it;
+					string stype = MCAtom[type0].type;
+					if (stype == HF )
+					{
 						double EulangSwap[NDIM];
 						EulangSwap[PHI] = MCAngles[PHI][tSwap];
-                		EulangSwap[CTH] = acos(MCAngles[CTH][tSwap]);
-                		EulangSwap[CHI] = 0.0;
-                    	spotSwap += 0.5*PotFunc(atom0, atomSwap, Eulang0, EulangSwap, it);
-                	}  //stype
-		    	}
-        	}
+						EulangSwap[CTH] = acos(MCAngles[CTH][tSwap]);
+						EulangSwap[CHI] = 0.0;
+						spotSwap += 0.5*PotFunc(atom0, atomSwap, Eulang0, EulangSwap, it);
+					}  //stype
+				}
+			}
 		}
-    }
+	}
 
-    double spot_cage;
+	double spot_cage;
 #ifdef CAGEPOT
 	double cost = cos(Eulang0[CTH]);
 	double phi = Eulang0[PHI];
-    if (phi < 0.0) phi = 2.0*M_PI + phi;
-    phi = fmod(phi,2.0*M_PI);
-    spot_cage = weight*LPot2DRotDOF(cost,phi,type0);
+	if (phi < 0.0) phi = 2.0*M_PI + phi;
+	phi = fmod(phi,2.0*M_PI);
+	spot_cage = weight*LPot2DRotDOF(cost,phi,type0);
 #else
-    spot_cage = 0.0;
+	spot_cage = 0.0;
 #endif
 	double spotReturn = spot + spotSwap + spot_cage;
-    return spotReturn;
+	return spotReturn;
 }
 
 void MCSwap(int type, double rand_ensmbl, string &Distribution)
 {
-    double rd;
+	double rd;
 
-    if (Distribution == "unSwap") {
+	if (Distribution == "unSwap") {
 		if (ENT_ALGR == RATIOTRICK) rd = GetEstimNM_Ratio(type)/GetEstimDM_Ratio(type);
 		else rd = GetEstimNM(type)/GetEstimDM(type);
-    }
+	}
 
-    if (Distribution == "Swap") {
-        if (ENT_ALGR == RATIOTRICK) rd = GetEstimDM_Ratio(type)/GetEstimNM_Ratio(type);
+	if (Distribution == "Swap") {
+		if (ENT_ALGR == RATIOTRICK) rd = GetEstimDM_Ratio(type)/GetEstimNM_Ratio(type);
 		else rd = GetEstimDM(type)/GetEstimNM(type);
-    }
+	}
 
-    bool Accepted = false;
-    if (rd>1.0) Accepted = true;
-    else if (rd>rand_ensmbl) Accepted = true;
+	bool Accepted = false;
+	if (rd>1.0) Accepted = true;
+	else if (rd>rand_ensmbl) Accepted = true;
 
-    string DistributionInit = Distribution;
-    if (Accepted) {
-        if (DistributionInit == "unSwap") Distribution = "Swap";
-        if (DistributionInit == "Swap" ) Distribution = "unSwap";
-    }
+	string DistributionInit = Distribution;
+	if (Accepted) {
+		if (DistributionInit == "unSwap") Distribution = "Swap";
+		if (DistributionInit == "Swap" ) Distribution = "unSwap";
+	}
 }
 
 #ifdef IOWRITE
@@ -1710,7 +1717,7 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
 
-   	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1
+   	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1
    	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0
 
    	int t0 = offset + it0;
@@ -1728,13 +1735,13 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 
 #ifdef PROPOSED
 	double PreDistribution[NCOST*NPHI];
-    double sum = 0.0;
+	double sum = 0.0;
 	for (int itp = 0; itp < NCOST*NPHI; itp++)
-    {
+	{
 		double sintProposed = sqrt(1.0 - costProposed[itp]*costProposed[itp]);
-        tempcoords[0][t1] = sintProposed*cos(phiProposed[itp]);
-        tempcoords[1][t1] = sintProposed*sin(phiProposed[itp]);
-        tempcoords[2][t1] = costProposed[itp];
+		tempcoords[0][t1] = sintProposed*cos(phiProposed[itp]);
+		tempcoords[1][t1] = sintProposed*sin(phiProposed[itp]);
+		tempcoords[2][t1] = costProposed[itp];
 
 		double p0 = 0.0;
    		double p1 = 0.0;
@@ -1746,33 +1753,33 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
    		}
 
 		double weight;
-      	if (it1 == 0 || it1 == (NumbRotTimes - 1))
-        {
+	  	if (it1 == 0 || it1 == (NumbRotTimes - 1))
+		{
 			weight = 0.5;
-            if (it1 == 0)
-            {
-                PreDistribution[itp] = SRotDens(p1, type);
-            }
-            else
-            {
-                PreDistribution[itp] = SRotDens(p0, type);
-            }
-        }
-        else
-        {
+			if (it1 == 0)
+			{
+				PreDistribution[itp] = SRotDens(p1, type);
+			}
+			else
+			{
+				PreDistribution[itp] = SRotDens(p0, type);
+			}
+		}
+		else
+		{
 			weight = 1.0;
-            PreDistribution[itp] = SRotDens(p0,type)*SRotDens(p1,type);
-        }
-        
-    	double E12 = -2.0*DipoleMomentAU2*costProposed[itp]*AuToKelvin*weight/(RR*RR*RR);
-        PreDistribution[itp] *= exp(-MCRotTau*E12);
+			PreDistribution[itp] = SRotDens(p0,type)*SRotDens(p1,type);
+		}
+		
+		double E12 = -2.0*DipoleMomentAU2*costProposed[itp]*AuToKelvin*weight/(RR*RR*RR);
+		PreDistribution[itp] *= exp(-MCRotTau*E12);
 		//var+=MCRotTau*E12;
-        sum += PreDistribution[itp];
+		sum += PreDistribution[itp];
 	}
-    //PreDistribution[itp]=exp(-var);
+	//PreDistribution[itp]=exp(-var);
 	for (int itp = 0; itp < NCOST*NPHI; itp++)
-    {
-        PreDistribution[itp] /= sum;
+	{
+		PreDistribution[itp] /= sum;
 	}
    	iChooseNew = myRand(PreDistribution, rand1);
 	if (iChooseNew == -1) exit(0);
@@ -1792,17 +1799,17 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 
    	if (cost >  1.0)
    	{
-      	cost = 2.0 - cost;
+	  	cost = 2.0 - cost;
    	}
 
    	if (cost < -1.0)
    	{
-       	cost = -2.0 - cost;
+	   	cost = -2.0 - cost;
    	}
 
 	if (abs(cost) > 2.0) 
 	{
-        cout<<"Upper or lower limit of cost is excided " << cost<<endl;
+		cout<<"Upper or lower limit of cost is excided " << cost<<endl;
 		exit(0);
 	}
 
@@ -1825,8 +1832,8 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 
    	for (int id=0;id<NDIM;id++)
    	{
-      	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
-      	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
+	  	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
+	  	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
    	}
 
    	double dens_old;
@@ -1859,12 +1866,12 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 			dens_old = SRotDens(p0,type)*SRotDens(p1,type);
 		}
 	}
-    else if(RotDenType == 1)
-    {
-        rsline_(&X_Rot,&p0,&MCRotTau,&rho1,&erot);
-        rsline_(&X_Rot,&p1,&MCRotTau,&rho2,&erot);
-        dens_old = rho1+rho2;
-    }
+	else if(RotDenType == 1)
+	{
+		rsline_(&X_Rot,&p0,&MCRotTau,&rho1,&erot);
+		rsline_(&X_Rot,&p1,&MCRotTau,&rho2,&erot);
+		dens_old = rho1+rho2;
+	}
 
    if (fabs(dens_old)<RZERO) dens_old = 0.0;
 #ifndef NEGATIVEDENSITY
@@ -1876,8 +1883,8 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 
    double pot_old  = 0.0;
 
-   int itr0 = it1  * RotRatio;     // interval to average over
-   int itr1 = itr0 + RotRatio;     // translational time slices
+   int itr0 = it1  * RotRatio;	 // interval to average over
+   int itr1 = itr0 + RotRatio;	 // translational time slices
 
    	for (int it=itr0;it<itr1;it++)  // average over tr time slices
 	{
@@ -1893,8 +1900,8 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 
    for (int id=0;id<NDIM;id++)
    {
-       p0 += (MCCosine[id][t0]*newcoords[id][t1]);
-       p1 += (newcoords[id][t1]*MCCosine[id][t2]);
+	   p0 += (MCCosine[id][t0]*newcoords[id][t1]);
+	   p1 += (newcoords[id][t1]*MCCosine[id][t2]);
    }
 
    double dens_new;
@@ -1965,7 +1972,7 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 	bool Accepted = false;
 	if(RotDenType == 0)
 	{
-		if (rd>1.0)         Accepted = true;
+		if (rd>1.0)		 Accepted = true;
 		//else if (rd>rnd7()) Accepted = true;
 		else if (rd>rand3) Accepted = true;
 	}
@@ -1973,7 +1980,7 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 	{
 		if (rd > 0.0)   Accepted = true;
 		//else if (rd > log(rnd7())) Accepted = true;
-    	else if (rd > log(rand3)) Accepted = true;
+		else if (rd > log(rand3)) Accepted = true;
 	}
 
 	MCRotChunkTot += 1.0;
@@ -1986,7 +1993,7 @@ void MCRotLinStep(int it1,int offset,int gatom,int type,double step,double rand1
 		MCAngles[PHI][t1] = phi;
 
 		for (int id=0;id<NDIM;id++)
-    		MCCosine[id][t1] = newcoords[id][t1];
+			MCCosine[id][t1] = newcoords[id][t1];
 	}
 #endif
 }
@@ -1997,7 +2004,7 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
 
-   	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1
+   	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1
    	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0
 
    	int t0 = offset + it0;
@@ -2017,17 +2024,17 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
 
    	if (cost >  1.0)
    	{
-      	cost = 2.0 - cost;
+	  	cost = 2.0 - cost;
    	}
 
    	if (cost < -1.0)
    	{
-       	cost = -2.0 - cost;
+	   	cost = -2.0 - cost;
    	}
 
 	if (abs(cost) > 2.0) 
 	{
-        cout<<"Upper or lower limit of cost is excided " << cost<<endl;
+		cout<<"Upper or lower limit of cost is excided " << cost<<endl;
 		exit(0);
 	}
 
@@ -2050,8 +2057,8 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
 
    	for (int id=0;id<NDIM;id++)
    	{
-      	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
-      	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
+	  	p0 += (MCCosine[id][t0]*MCCosine[id][t1]);
+	  	p1 += (MCCosine[id][t1]*MCCosine[id][t2]);
    	}
 
    	double dens_old;
@@ -2063,87 +2070,87 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
    	int particleA2Max = 0;
 	GetIndex(RefAtom, type, particleA1Min, particleA1Max, particleA2Min, particleA2Max);
 
-    if (it1 == 0 || it1 == (NumbRotTimes - 1))
-    {
-        if (it1 == 0)
-        {
-            dens_old = SRotDens(p1, type);
-        }
-        else
-        {
-            dens_old = SRotDens(p0, type);
-        }
-    }
-    else
-    {
-        dens_old = SRotDens(p0,type)*SRotDens(p1,type);
-    }
+	if (it1 == 0 || it1 == (NumbRotTimes - 1))
+	{
+		if (it1 == 0)
+		{
+			dens_old = SRotDens(p1, type);
+		}
+		else
+		{
+			dens_old = SRotDens(p0, type);
+		}
+	}
+	else
+	{
+		dens_old = SRotDens(p0,type)*SRotDens(p1,type);
+	}
 #ifdef BROKENPATH
-    if ((gatom >= particleA1Min) && (gatom <= particleA2Max))
-    {
-        if (it1 == (((NumbRotTimes - 1)/2) - 1))
-        {
-            dens_old = SRotDens(p0,type);
-        }
-        if (it1 == ((NumbRotTimes - 1)/2))
-        {
-            dens_old = SRotDens(p1,type);
-        }
-    }
+	if ((gatom >= particleA1Min) && (gatom <= particleA2Max))
+	{
+		if (it1 == (((NumbRotTimes - 1)/2) - 1))
+		{
+			dens_old = SRotDens(p0,type);
+		}
+		if (it1 == ((NumbRotTimes - 1)/2))
+		{
+			dens_old = SRotDens(p1,type);
+		}
+	}
 #endif
 #ifdef SWAP
-    if ((gatom >= particleA1Min) && (gatom <= particleA1Max))
-    {
-       	int gatomSwap = particleA2Max - (gatom - particleA1Min);
-        int offsetSwap = NumbRotTimes*gatomSwap;
+	if ((gatom >= particleA1Min) && (gatom <= particleA1Max))
+	{
+	   	int gatomSwap = particleA2Max - (gatom - particleA1Min);
+		int offsetSwap = NumbRotTimes*gatomSwap;
 
-        if (it1 == (((NumbRotTimes - 1)/2) - 1))
-        {
-          	int tSwap = offsetSwap + it2;
+		if (it1 == (((NumbRotTimes - 1)/2) - 1))
+		{
+		  	int tSwap = offsetSwap + it2;
 			double pSwap = 0.0;
-           	for (int id = 0; id < NDIM; id++)
-           	{
-               	pSwap += (MCCosine[id][t1]*MCCosine[id][tSwap]);
-           	}
-            dens_old = SRotDens(p0,type)*SRotDens(pSwap,type);
-        }
-        if (it1 == ((NumbRotTimes - 1)/2))
-        {
-          	int tSwap = offsetSwap + it0;
+		   	for (int id = 0; id < NDIM; id++)
+		   	{
+			   	pSwap += (MCCosine[id][t1]*MCCosine[id][tSwap]);
+		   	}
+			dens_old = SRotDens(p0,type)*SRotDens(pSwap,type);
+		}
+		if (it1 == ((NumbRotTimes - 1)/2))
+		{
+		  	int tSwap = offsetSwap + it0;
 			double pSwap = 0.0;
-           	for (int id = 0; id < NDIM; id++)
-           	{
-               	pSwap += (MCCosine[id][tSwap]*MCCosine[id][t1]);
-           	}
-            dens_old = SRotDens(pSwap,type)*SRotDens(p1,type);
-        }
-    }
+		   	for (int id = 0; id < NDIM; id++)
+		   	{
+			   	pSwap += (MCCosine[id][tSwap]*MCCosine[id][t1]);
+		   	}
+			dens_old = SRotDens(pSwap,type)*SRotDens(p1,type);
+		}
+	}
 
-    if ((gatom >= particleA2Min) && (gatom <= particleA2Max))
-    {
-        int gatomSwap = particleA1Max - (gatom - particleA2Min);
-        int offsetSwap = NumbRotTimes*gatomSwap;
+	if ((gatom >= particleA2Min) && (gatom <= particleA2Max))
+	{
+		int gatomSwap = particleA1Max - (gatom - particleA2Min);
+		int offsetSwap = NumbRotTimes*gatomSwap;
 
-        if (it1 == (((NumbRotTimes - 1)/2) - 1))
-        {
-          	int tSwap = offsetSwap + it2;
+		if (it1 == (((NumbRotTimes - 1)/2) - 1))
+		{
+		  	int tSwap = offsetSwap + it2;
 			double pSwap = 0.0;
-           	for (int id = 0; id < NDIM; id++)
-           	{
-               	pSwap += (MCCosine[id][t1]*MCCosine[id][tSwap]);
-           	}
-            dens_old = SRotDens(p0,type)*SRotDens(pSwap,type);
-        }
-        if (it1 == ((NumbRotTimes - 1)/2))
-        {
-          	int tSwap = offsetSwap + it0;
+		   	for (int id = 0; id < NDIM; id++)
+		   	{
+			   	pSwap += (MCCosine[id][t1]*MCCosine[id][tSwap]);
+		   	}
+			dens_old = SRotDens(p0,type)*SRotDens(pSwap,type);
+		}
+		if (it1 == ((NumbRotTimes - 1)/2))
+		{
+		  	int tSwap = offsetSwap + it0;
 			double pSwap = 0.0;
-           	for (int id = 0; id < NDIM; id++)
-           	{
-               	pSwap += (MCCosine[id][tSwap]*MCCosine[id][t1]);
-           	}
-            dens_old = SRotDens(pSwap,type)*SRotDens(p1,type);
-        }
+		   	for (int id = 0; id < NDIM; id++)
+		   	{
+			   	pSwap += (MCCosine[id][tSwap]*MCCosine[id][t1]);
+		   	}
+			dens_old = SRotDens(pSwap,type)*SRotDens(p1,type);
+		}
 	}
 #endif
 
@@ -2157,8 +2164,8 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
 
    double pot_old  = 0.0;
 
-   int itr0 = it1  * RotRatio;     // interval to average over
-   int itr1 = itr0 + RotRatio;     // translational time slices
+   int itr0 = it1  * RotRatio;	 // interval to average over
+   int itr1 = itr0 + RotRatio;	 // translational time slices
 
    	for (int it=itr0;it<itr1;it++)  // average over tr time slices
 	{
@@ -2174,94 +2181,94 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
 
    for (int id=0;id<NDIM;id++)
    {
-       p0 += (MCCosine[id][t0]*newcoords[id][t1]);
-       p1 += (newcoords[id][t1]*MCCosine[id][t2]);
+	   p0 += (MCCosine[id][t0]*newcoords[id][t1]);
+	   p1 += (newcoords[id][t1]*MCCosine[id][t2]);
    }
 
    double dens_new;
 
    if ((it1 == 0) || (it1 == (NumbRotTimes - 1)))
    {
-       if (it1 == 0)
-       {
-           dens_new = SRotDens(p1, type);
-       }
-       else
-       {
-           dens_new = SRotDens(p0, type);
-       }
-    }
-    else
-    {
-        dens_new = SRotDens(p0,type)*SRotDens(p1,type);
-    }
+	   if (it1 == 0)
+	   {
+		   dens_new = SRotDens(p1, type);
+	   }
+	   else
+	   {
+		   dens_new = SRotDens(p0, type);
+	   }
+	}
+	else
+	{
+		dens_new = SRotDens(p0,type)*SRotDens(p1,type);
+	}
 #ifdef BROKENPATH
-    if ((gatom >= particleA1Min) && (gatom <= particleA2Max))
-    {
-        if (it1 == (((NumbRotTimes - 1)/2) - 1))
-        {
-            dens_new = SRotDens(p0,type);
-        }
-        if (it1 == ((NumbRotTimes - 1)/2))
-        {
-            dens_new = SRotDens(p1,type);
-        }
-    }
+	if ((gatom >= particleA1Min) && (gatom <= particleA2Max))
+	{
+		if (it1 == (((NumbRotTimes - 1)/2) - 1))
+		{
+			dens_new = SRotDens(p0,type);
+		}
+		if (it1 == ((NumbRotTimes - 1)/2))
+		{
+			dens_new = SRotDens(p1,type);
+		}
+	}
 #endif
 #ifdef SWAP
-        if ((gatom >= particleA1Min) && (gatom <= particleA1Max))
-        {
-            int gatomSwap = particleA2Max - (gatom - particleA1Min);
-            int offsetSwap = NumbRotTimes*gatomSwap;
+		if ((gatom >= particleA1Min) && (gatom <= particleA1Max))
+		{
+			int gatomSwap = particleA2Max - (gatom - particleA1Min);
+			int offsetSwap = NumbRotTimes*gatomSwap;
 
-            if (it1 == (((NumbRotTimes - 1)/2) - 1))
-            {
-                int tSwap = offsetSwap + it2;
-                double pSwap = 0.0;
-                for (int id = 0; id < NDIM; id++)
-                {
-                    pSwap += (newcoords[id][t1]*MCCosine[id][tSwap]);
-                }
-                dens_new = SRotDens(p0,type)*SRotDens(pSwap,type);
-            }
-            if (it1 == ((NumbRotTimes - 1)/2))
-            {
-                int tSwap = offsetSwap + it0;
-                double pSwap = 0.0;
-                for (int id = 0; id < NDIM; id++)
-                {
-                    pSwap += (MCCosine[id][tSwap]*newcoords[id][t1]);
-                }
-                dens_new = SRotDens(pSwap,type)*SRotDens(p1,type);
-            }
-        }
+			if (it1 == (((NumbRotTimes - 1)/2) - 1))
+			{
+				int tSwap = offsetSwap + it2;
+				double pSwap = 0.0;
+				for (int id = 0; id < NDIM; id++)
+				{
+					pSwap += (newcoords[id][t1]*MCCosine[id][tSwap]);
+				}
+				dens_new = SRotDens(p0,type)*SRotDens(pSwap,type);
+			}
+			if (it1 == ((NumbRotTimes - 1)/2))
+			{
+				int tSwap = offsetSwap + it0;
+				double pSwap = 0.0;
+				for (int id = 0; id < NDIM; id++)
+				{
+					pSwap += (MCCosine[id][tSwap]*newcoords[id][t1]);
+				}
+				dens_new = SRotDens(pSwap,type)*SRotDens(p1,type);
+			}
+		}
 
-        if ((gatom >= particleA2Min) && (gatom <= particleA2Max))
-        {
-            int gatomSwap = particleA1Max - (gatom - particleA2Min);
-            int offsetSwap = NumbRotTimes*gatomSwap;
+		if ((gatom >= particleA2Min) && (gatom <= particleA2Max))
+		{
+			int gatomSwap = particleA1Max - (gatom - particleA2Min);
+			int offsetSwap = NumbRotTimes*gatomSwap;
 
-            if (it1 == (((NumbRotTimes - 1)/2) - 1))
-            {
-                int tSwap = offsetSwap + it2;
-                double pSwap = 0.0;
-                for (int id = 0; id < NDIM; id++)
-                {
-                    pSwap += (newcoords[id][t1]*MCCosine[id][tSwap]);
-                }
-                dens_new = SRotDens(p0,type)*SRotDens(pSwap,type);
-            }
-            if (it1 == ((NumbRotTimes - 1)/2))
-            {
-                int tSwap = offsetSwap + it0;
-                double pSwap = 0.0;
-                for (int id = 0; id < NDIM; id++)
-                {
-                    pSwap += (MCCosine[id][tSwap]*newcoords[id][t1]);
-                }
-                dens_new = SRotDens(pSwap,type)*SRotDens(p1,type);
-            }
-        }
+			if (it1 == (((NumbRotTimes - 1)/2) - 1))
+			{
+				int tSwap = offsetSwap + it2;
+				double pSwap = 0.0;
+				for (int id = 0; id < NDIM; id++)
+				{
+					pSwap += (newcoords[id][t1]*MCCosine[id][tSwap]);
+				}
+				dens_new = SRotDens(p0,type)*SRotDens(pSwap,type);
+			}
+			if (it1 == ((NumbRotTimes - 1)/2))
+			{
+				int tSwap = offsetSwap + it0;
+				double pSwap = 0.0;
+				for (int id = 0; id < NDIM; id++)
+				{
+					pSwap += (MCCosine[id][tSwap]*newcoords[id][t1]);
+				}
+				dens_new = SRotDens(pSwap,type)*SRotDens(p1,type);
+			}
+		}
 #endif
 
 	if (fabs(dens_new)<RZERO) dens_new = 0.0;
@@ -2287,7 +2294,7 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
 	rd *= exp(- MCTau*(pot_new-pot_old));
 
 	bool Accepted = false;
-	if (rd>1.0)         Accepted = true;
+	if (rd>1.0)		 Accepted = true;
 	else if (rd>rand3) Accepted = true;
 
 	MCRotChunkTot += 1.0;
@@ -2300,7 +2307,7 @@ void MCRotLinStepSwapBroken(int it1,int offset,int gatom,int type,double step,do
 		MCAngles[PHI][t1] = phi;
 
 		for (int id=0;id<NDIM;id++)
-    		MCCosine[id][t1] = newcoords[id][t1];
+			MCCosine[id][t1] = newcoords[id][t1];
 	}
 }
 
@@ -2310,15 +2317,15 @@ double PotRotEnergySwapBroken(int atom0, double *Eulang0, int it)
 	int type0   =  MCType[atom0];
 	double spot, spotSwap;
 
-    double weight, weight1;
+	double weight, weight1;
 	weight = 1.0;
 
-    if (it == 0 || it == (NumbRotTimes - 1)) weight = 0.5;
+	if (it == 0 || it == (NumbRotTimes - 1)) weight = 0.5;
 
 	if ( (MCAtom[type0].molecule == 4) && (MCAtom[type0].numb > 1) )
 	{
-	    int offset0 =  atom0*NumbTimes;
-        int t0  = offset0 + it;
+		int offset0 =  atom0*NumbTimes;
+		int t0  = offset0 + it;
 
 		int particleA1Min = 0;
 		int particleA1Max = 0;
@@ -2327,101 +2334,101 @@ double PotRotEnergySwapBroken(int atom0, double *Eulang0, int it)
 		GetIndex(RefAtom, type0, particleA1Min, particleA1Max, particleA2Min, particleA2Max);
 
 		int atom1Init, NumbAtoms1;
-        if (atom0 <= particleA1Max)
-        {
-            atom1Init  = 0;
-            NumbAtoms1 = (particleA1Max+1);
-        }
-        else
-        {
-            atom1Init  = particleA2Min;
-            NumbAtoms1 = NumbAtoms;
-        }
+		if (atom0 <= particleA1Max)
+		{
+			atom1Init  = 0;
+			NumbAtoms1 = (particleA1Max+1);
+		}
+		else
+		{
+			atom1Init  = particleA2Min;
+			NumbAtoms1 = NumbAtoms;
+		}
 
-        spot = 0.0;
-        for (int atom1 = atom1Init; atom1 < NumbAtoms1; atom1++)
-        if (atom1 != atom0)                    
-        {
-            int offset1 = atom1*NumbRotTimes;
-            int t1  = offset1 + it;
+		spot = 0.0;
+		for (int atom1 = atom1Init; atom1 < NumbAtoms1; atom1++)
+		if (atom1 != atom0)					
+		{
+			int offset1 = atom1*NumbRotTimes;
+			int t1  = offset1 + it;
 
-	        string stype = MCAtom[type0].type;
-		    if (stype == HF )
-            {
+			string stype = MCAtom[type0].type;
+			if (stype == HF )
+			{
 				double Eulang1[NDIM];
 				Eulang1[PHI] = MCAngles[PHI][t1];
-                Eulang1[CTH] = acos(MCAngles[CTH][t1]);
-                Eulang1[CHI] = 0.0;
+				Eulang1[CTH] = acos(MCAngles[CTH][t1]);
+				Eulang1[CHI] = 0.0;
 
 				weight1 = 1.0;
 				if (((atom0 < particleA1Min) || (atom0 > particleA2Max)) && ((atom1 >= particleA1Min) && (atom1 <= particleA2Max)))
-            	{
-           			if (it == ((NumbRotTimes - 1)/2))
-              		{
-                   		weight1 = 0.5;
+				{
+		   			if (it == ((NumbRotTimes - 1)/2))
+			  		{
+				   		weight1 = 0.5;
 					}
-            	} 
-            	if (((atom0 >= particleA1Min) && (atom0 <= particleA2Max)) && ((atom1 < particleA1Min) || (atom1 > particleA2Max)))
-            	{
-            		if (it == ((NumbRotTimes - 1)/2))
-               		{
-                   		weight1 = 0.5;
+				} 
+				if (((atom0 >= particleA1Min) && (atom0 <= particleA2Max)) && ((atom1 < particleA1Min) || (atom1 > particleA2Max)))
+				{
+					if (it == ((NumbRotTimes - 1)/2))
+			   		{
+				   		weight1 = 0.5;
 					}
-            	} 
-        		spot += weight*weight1*PotFunc(atom0, atom1, Eulang0, Eulang1, it);
-            }  //stype
-        } //loop over atom1 (molecules)
+				} 
+				spot += weight*weight1*PotFunc(atom0, atom1, Eulang0, Eulang1, it);
+			}  //stype
+		} //loop over atom1 (molecules)
 		spotSwap = 0.0;
 #ifdef SWAP
 		if (it == ((NumbRotTimes - 1)/2))
 		{
 			int atomSwapMin, atomSwapMax;
 			if (atom0 < particleA1Min)
-    	   	{
+		   	{
 				atomSwapMin = particleA2Min;
-                atomSwapMax = (particleA2Max + 1);
+				atomSwapMax = (particleA2Max + 1);
 			}
 			if (atom0 > particleA2Max)
-    	   	{
+		   	{
 				atomSwapMin = particleA1Min;
-                atomSwapMax = (particleA1Max + 1);
+				atomSwapMax = (particleA1Max + 1);
 			}
-	    	if ((atom0 >= particleA1Min) && (atom0 <= particleA1Max))
-       	    {
-			    atomSwapMin = (particleA2Max + 1);
-                atomSwapMax = NumbAtoms;
-		    }
-     		if ((atom0 >= particleA2Min) && (atom0 <= particleA2Max))
-         	{
-	     		atomSwapMin = 0;
-                atomSwapMax = particleA1Min;
-		    }
+			if ((atom0 >= particleA1Min) && (atom0 <= particleA1Max))
+	   		{
+				atomSwapMin = (particleA2Max + 1);
+				atomSwapMax = NumbAtoms;
+			}
+	 		if ((atom0 >= particleA2Min) && (atom0 <= particleA2Max))
+		 	{
+		 		atomSwapMin = 0;
+				atomSwapMax = particleA1Min;
+			}
 			spotSwap = 0.0;
-     		for (int atomSwap = atomSwapMin; atomSwap < atomSwapMax; atomSwap++)
-	    	{
-                int offsetSwap = NumbRotTimes*atomSwap;
-                int tSwap  = offsetSwap + it;
-	        	string stype = MCAtom[type0].type;
-                if (stype == HF )
-                {
+	 		for (int atomSwap = atomSwapMin; atomSwap < atomSwapMax; atomSwap++)
+			{
+				int offsetSwap = NumbRotTimes*atomSwap;
+				int tSwap  = offsetSwap + it;
+				string stype = MCAtom[type0].type;
+				if (stype == HF )
+				{
 					double EulangSwap[NDIM];
 					EulangSwap[PHI] = MCAngles[PHI][tSwap];
-        			EulangSwap[CTH] = acos(MCAngles[CTH][tSwap]);
-        			EulangSwap[CHI] = 0.0;
-        			spotSwap += 0.5*PotFunc(atom0, atomSwap, Eulang0, EulangSwap, it);
-                }  //stype
-		    }
-        }
+					EulangSwap[CTH] = acos(MCAngles[CTH][tSwap]);
+					EulangSwap[CHI] = 0.0;
+					spotSwap += 0.5*PotFunc(atom0, atomSwap, Eulang0, EulangSwap, it);
+				}  //stype
+			}
+		}
 #endif
-    }
+	}
 	double spotReturn = (spot + spotSwap);
-    return spotReturn;
+	return spotReturn;
 }
 
 void MCRotations3D(int type) // update all time slices for rotational degrees of freedom
 {
 #ifdef DEBUG_PIMC
-	const char *_proc_=__func__;    //  MCRotations3D()
+	const char *_proc_=__func__;	//  MCRotations3D()
 	if (type != IMTYPE)
 	nrerror(_proc_,"Wrong impurity type");
 
@@ -2433,7 +2440,7 @@ void MCRotations3D(int type) // update all time slices for rotational degrees of
 	MCRotChunkTot = 0.0;
 	MCRotChunkAcp = 0.0;
 
-	RngStream Rng[omp_get_num_procs()];     // initialize a parallel RNG named "Rng"
+	RngStream Rng[omp_get_num_procs()];	 // initialize a parallel RNG named "Rng"
 	double rand1,rand2,rand3,rand4;
 
 	#pragma omp parallel for reduction(+: MCRotChunkTot,MCRotChunkAcp) private(rand1,rand2,rand3,rand4)
@@ -2441,7 +2448,7 @@ void MCRotations3D(int type) // update all time slices for rotational degrees of
 		for(int atom0=0;atom0<MCAtom[type].numb;atom0++) {
 
 			int offset = MCAtom[type].offset+(NumbTimes*atom0);   // the same offset for rotational
-			int gatom  = offset/NumbTimes;    // and translational degrees of freedom
+			int gatom  = offset/NumbTimes;	// and translational degrees of freedom
 
 			rand1=runif(Rng);
 			rand2=runif(Rng);
@@ -2468,7 +2475,7 @@ void MCRotations3D(int type) // update all time slices for rotational degrees of
 		for (int atom0=0;atom0<MCAtom[type].numb;atom0++) {
 
 			int offset=MCAtom[type].offset+(NumbTimes*atom0);   // the same offset for rotational
-			int gatom=offset/NumbTimes;    // and translational degrees of freedom
+			int gatom=offset/NumbTimes;	// and translational degrees of freedom
 
 			rand1=runif(Rng);
 			rand2=runif(Rng);
@@ -2500,9 +2507,9 @@ void MCRot3Dstep(int it1, int offset, int gatom, int type, double step,double ra
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
  
-	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1
+	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1
 	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0
-      
+	  
 	int t0 = offset + it0;
 	int t1 = offset + it1;
 	int t2 = offset + it2;
@@ -2514,45 +2521,45 @@ void MCRot3Dstep(int it1, int offset, int gatom, int type, double step,double ra
 	//cost += (step*(rnd1()-0.5));
 	cost += (step*(rand1-0.5));
 
-//    Toby change:
-//    cout<<"before random change "<<phi<<" "<<chi<<" "<<endl;
-//    phi += 2.0*M_PI*(step*(rnd1()-0.5));
-//    chi += 2.0*M_PI*(step*(rnd1()-0.5));
-      phi += 2.0*M_PI*(step*(rand2-0.5));
-      chi += 2.0*M_PI*(step*(rand3-0.5));
+//	Toby change:
+//	cout<<"before random change "<<phi<<" "<<chi<<" "<<endl;
+//	phi += 2.0*M_PI*(step*(rnd1()-0.5));
+//	chi += 2.0*M_PI*(step*(rnd1()-0.5));
+	  phi += 2.0*M_PI*(step*(rand2-0.5));
+	  chi += 2.0*M_PI*(step*(rand3-0.5));
 /*
-//    axial symmetry of the molecule controlled by IROTSYM and NFOLD_ROT. use rand1 to judge whether rotate or not
-      if( IROTSYM == 1 )
-      {
-//       if(rand1 < 1.0/3.0)
-//       chi += 2.0*M_PI/(double)NFOLD_ROT;
+//	axial symmetry of the molecule controlled by IROTSYM and NFOLD_ROT. use rand1 to judge whether rotate or not
+	  if( IROTSYM == 1 )
+	  {
+//	   if(rand1 < 1.0/3.0)
+//	   chi += 2.0*M_PI/(double)NFOLD_ROT;
 
-         if(rand1 < 2.0/3.0 && rand1 >= 1.0/3.0)
-         chi += 2.0*M_PI/(double)NFOLD_ROT;
+		 if(rand1 < 2.0/3.0 && rand1 >= 1.0/3.0)
+		 chi += 2.0*M_PI/(double)NFOLD_ROT;
 
-         if(rand1 >= 2.0/3.0 )
-         chi -= 2.0*M_PI/(double)NFOLD_ROT;
-      }
+		 if(rand1 >= 2.0/3.0 )
+		 chi -= 2.0*M_PI/(double)NFOLD_ROT;
+	  }
 */
 
-//    get to the positive values of phi and chi
-      if(phi<0.0) phi = 2.0*M_PI + phi;
-      if(chi<0.0) chi = 2.0*M_PI + chi;
-//    Toby needs to recover the [0:2*Pi] range for phi and chi
-      phi = fmod(phi,2.0*M_PI);
-      chi = fmod(chi,2.0*M_PI);
+//	get to the positive values of phi and chi
+	  if(phi<0.0) phi = 2.0*M_PI + phi;
+	  if(chi<0.0) chi = 2.0*M_PI + chi;
+//	Toby needs to recover the [0:2*Pi] range for phi and chi
+	  phi = fmod(phi,2.0*M_PI);
+	  chi = fmod(chi,2.0*M_PI);
 
-      if (cost >  1.0)
-      {
-         cost = 2.0 - cost;    
-//       phi  = phi + M_PI;
-      }		 
-      
-      if (cost < -1.0)
-      {
-          cost = -2.0 - cost;    
-//        phi  = phi  + M_PI;
-      }		  
+	  if (cost >  1.0)
+	  {
+		 cost = 2.0 - cost;	
+//	   phi  = phi + M_PI;
+	  }		 
+	  
+	  if (cost < -1.0)
+	  {
+		  cost = -2.0 - cost;	
+//		phi  = phi  + M_PI;
+	  }		  
 
 	newcoords[PHI][t1] = phi;
 	newcoords[CHI][t1] = chi;
@@ -2585,130 +2592,130 @@ void MCRot3Dstep(int it1, int offset, int gatom, int type, double step,double ra
 			cerr<<"large matrix test error"<<endl;
 			exit(0);
 		}
-      }
-      else if(RotDenType == 1)
-      {
-         rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
+	  }
+	  else if(RotDenType == 1)
+	  {
+		 rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
 
-      }
-      double dens_old = rho;
-      double rhoold = rho;
+	  }
+	  double dens_old = rho;
+	  double rhoold = rho;
 
-      Eulan1[0]=MCAngles[PHI][t1];
-      Eulan1[1]=acos(MCAngles[CTH][t1]);
-      Eulan1[2]=MCAngles[CHI][t1];
-      Eulan2[0]=MCAngles[PHI][t2];
-      Eulan2[1]=acos(MCAngles[CTH][t2]);
-      Eulan2[2]=MCAngles[CHI][t2];
+	  Eulan1[0]=MCAngles[PHI][t1];
+	  Eulan1[1]=acos(MCAngles[CTH][t1]);
+	  Eulan1[2]=MCAngles[CHI][t1];
+	  Eulan2[0]=MCAngles[PHI][t2];
+	  Eulan2[1]=acos(MCAngles[CTH][t2]);
+	  Eulan2[2]=MCAngles[CHI][t2];
 
-      istop=0;
-      if(RotDenType == 0)
-      {
-         rotden_(Eulan1,Eulan2,Eulrel,&rho,&erot,&esq,rhoprp,erotpr,erotsq,&istop);
-         if(istop == 1)
-         {
-          cerr<<"large matrix test error"<<endl;
-          exit(0);
-         }
-      }
-      else if(RotDenType == 1)
-      {
-         rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
-      }
+	  istop=0;
+	  if(RotDenType == 0)
+	  {
+		 rotden_(Eulan1,Eulan2,Eulrel,&rho,&erot,&esq,rhoprp,erotpr,erotsq,&istop);
+		 if(istop == 1)
+		 {
+		  cerr<<"large matrix test error"<<endl;
+		  exit(0);
+		 }
+	  }
+	  else if(RotDenType == 1)
+	  {
+		 rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
+	  }
 // PN pigs
 // ask Toby if rhoold is for PQC only?
-      dens_old=dens_old*rho;
-      rhoold = rhoold + rho;
+	  dens_old=dens_old*rho;
+	  rhoold = rhoold + rho;
 
-      if (fabs(dens_old)<RZERO) dens_old = 0.0;
-//    if (dens_old<0.0) nrerror("Rotational Moves: ","Negative rot density");
-//    toby's temporary treatment for negative rho of paraH2O
-      if (dens_old<0.0) dens_old=fabs(dens_old);
+	  if (fabs(dens_old)<RZERO) dens_old = 0.0;
+//	if (dens_old<0.0) nrerror("Rotational Moves: ","Negative rot density");
+//	toby's temporary treatment for negative rho of paraH2O
+	  if (dens_old<0.0) dens_old=fabs(dens_old);
 
-      double pot_old  = 0.0;
+	  double pot_old  = 0.0;
 
-      int itr0 = it1*RotRatio;     // interval to average over
-      int itr1 = itr0+RotRatio;     // translational time slices
+	  int itr0 = it1*RotRatio;	 // interval to average over
+	  int itr1 = itr0+RotRatio;	 // translational time slices
 
-      for (int it=itr0;it<itr1;it++)  // average over tr time slices
-      pot_old+=(PotRotE3D(gatom,Eulan1,it));
-//    Toby: pot_old can be calculated with MCAngles
+	  for (int it=itr0;it<itr1;it++)  // average over tr time slices
+	  pot_old+=(PotRotE3D(gatom,Eulan1,it));
+//	Toby: pot_old can be calculated with MCAngles
 
 //   the new density 
 
-      Eulan1[0]=MCAngles[PHI][t0];
-      Eulan1[1]=acos(MCAngles[CTH][t0]);
-      Eulan1[2]=MCAngles[CHI][t0];
-      Eulan2[0]=newcoords[PHI][t1];
-      Eulan2[1]=acos(newcoords[CTH][t1]);
-      Eulan2[2]=newcoords[CHI][t1];
+	  Eulan1[0]=MCAngles[PHI][t0];
+	  Eulan1[1]=acos(MCAngles[CTH][t0]);
+	  Eulan1[2]=MCAngles[CHI][t0];
+	  Eulan2[0]=newcoords[PHI][t1];
+	  Eulan2[1]=acos(newcoords[CTH][t1]);
+	  Eulan2[2]=newcoords[CHI][t1];
 
-      istop=0;
-      if(RotDenType == 0)
-      {
-         rotden_(Eulan1,Eulan2,Eulrel,&rho,&erot,&esq,rhoprp,erotpr,erotsq,&istop);
-         if(istop == 1)
-         {
-          cerr<<"large matrix test error"<<endl;
-          exit(0);
-         }
-      }
-      else if(RotDenType == 1)
-      {
-         rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
-      }
+	  istop=0;
+	  if(RotDenType == 0)
+	  {
+		 rotden_(Eulan1,Eulan2,Eulrel,&rho,&erot,&esq,rhoprp,erotpr,erotsq,&istop);
+		 if(istop == 1)
+		 {
+		  cerr<<"large matrix test error"<<endl;
+		  exit(0);
+		 }
+	  }
+	  else if(RotDenType == 1)
+	  {
+		 rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
+	  }
 
-      double dens_new = rho;
-      double rhonew = rho;
+	  double dens_new = rho;
+	  double rhonew = rho;
 
-      Eulan1[0]=newcoords[PHI][t1];
-      Eulan1[1]=acos(newcoords[CTH][t1]);
-      Eulan1[2]=newcoords[CHI][t1];
-      Eulan2[0]=MCAngles[PHI][t2];
-      Eulan2[1]=acos(MCAngles[CTH][t2]);
-      Eulan2[2]=MCAngles[CHI][t2];
+	  Eulan1[0]=newcoords[PHI][t1];
+	  Eulan1[1]=acos(newcoords[CTH][t1]);
+	  Eulan1[2]=newcoords[CHI][t1];
+	  Eulan2[0]=MCAngles[PHI][t2];
+	  Eulan2[1]=acos(MCAngles[CTH][t2]);
+	  Eulan2[2]=MCAngles[CHI][t2];
 
-      istop=0;
-      if(RotDenType == 0)
-      {
-         rotden_(Eulan1,Eulan2,Eulrel,&rho,&erot,&esq,rhoprp,erotpr,erotsq,&istop);
-         if(istop == 1)
-         {
-          cerr<<"large matrix test error"<<endl;
-          exit(0);
-         }
-      }
-      else if(RotDenType == 1)
-      {
-         rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
-      }
+	  istop=0;
+	  if(RotDenType == 0)
+	  {
+		 rotden_(Eulan1,Eulan2,Eulrel,&rho,&erot,&esq,rhoprp,erotpr,erotsq,&istop);
+		 if(istop == 1)
+		 {
+		  cerr<<"large matrix test error"<<endl;
+		  exit(0);
+		 }
+	  }
+	  else if(RotDenType == 1)
+	  {
+		 rsrot_(Eulan1,Eulan2,&X_Rot,&Y_Rot,&Z_Rot,&MCRotTau,&RotOdEvn,&RotEoff,&rho,&erot);
+	  }
 
-      dens_new = dens_new * rho;
-      rhonew = rhonew + rho;
+	  dens_new = dens_new * rho;
+	  rhonew = rhonew + rho;
 
-      if (fabs(dens_new)<RZERO) dens_new = 0.0;
-//    if (dens_new<0.0) nrerror("Rotational Moves: ","Negative rot density");
-//    toby's temporary treatment for negative rho of paraH2O
-      if (dens_new<0.0) dens_new=fabs(dens_new);
+	  if (fabs(dens_new)<RZERO) dens_new = 0.0;
+//	if (dens_new<0.0) nrerror("Rotational Moves: ","Negative rot density");
+//	toby's temporary treatment for negative rho of paraH2O
+	  if (dens_new<0.0) dens_new=fabs(dens_new);
 
 
-      double pot_new  = 0.0;
+	  double pot_new  = 0.0;
 
-      for (int it=itr0;it<itr1;it++)  // average over tr time slices
-      pot_new  += (PotRotE3D(gatom,Eulan1,it));
-//    Toby: pot_new can be calculated with newcoords
-     
-      double rd;
+	  for (int it=itr0;it<itr1;it++)  // average over tr time slices
+	  pot_new  += (PotRotE3D(gatom,Eulan1,it));
+//	Toby: pot_new can be calculated with newcoords
+	 
+	  double rd;
 
-//    distinginsh between Noya and RS
+//	distinginsh between Noya and RS
 	if(RotDenType == 0)
-    {
-    	if (dens_old>RZERO)
-        rd = dens_new/dens_old;
-        else rd = 1.0;
-        rd *= exp(- MCTau*(pot_new-pot_old));
-    }
-    else if(RotDenType == 1)
+	{
+		if (dens_old>RZERO)
+		rd = dens_new/dens_old;
+		else rd = 1.0;
+		rd *= exp(- MCTau*(pot_new-pot_old));
+	}
+	else if(RotDenType == 1)
    	{
 		//rd = dens_new/dens_old;
 		//use logarithmic for RS
@@ -2724,20 +2731,20 @@ void MCRot3Dstep(int it1, int offset, int gatom, int type, double step,double ra
 	bool Accepted = false;
 	if(RotDenType == 0)
 	{
-		if (rd>1.0)         Accepted = true;
+		if (rd>1.0)		 Accepted = true;
 		//else if (rd>rnd7()) Accepted = true;
 		else if (rd>rand4) Accepted = true;
-    }
-    else
-    {
-    	if (rd > 0.0)       Accepted = true;
+	}
+	else
+	{
+		if (rd > 0.0)	   Accepted = true;
 		//else if (rd > log(rnd7())) Accepted = true;
 		else if (rd > log(rand4)) Accepted = true;
 	}
 
 	//MCTotal[type][MCROTAT] += 1.0;  
 	MCRotChunkTot +=1.0;
-      
+	  
 	if (Accepted)
 	{
 		//MCAccep[type][MCROTAT] += 1.0;
@@ -2765,7 +2772,7 @@ void MCRot3Dstep(int it1, int offset, int gatom, int type, double step,double ra
 		MCCosiney[AXIS_Z][t1] = sint*sin(chi);
 #endif
 	*/
-	}	      
+	}		  
 }
 
 void MCRot3DstepPIGS(int it1, int offset, int gatom, int type, double step,double rand1,double rand2,double rand3,double rand4,int IROTSYM, int NFOLD_ROT,double &MCRotChunkTot,double &MCRotChunkAcp) //This is the replica of MCRot3Dstep()
@@ -2792,8 +2799,8 @@ void MCRot3DstepPIGS(int it1, int offset, int gatom, int type, double step,doubl
 	phi = fmod(phi,2.0*M_PI);
 	chi = fmod(chi,2.0*M_PI);
 
-	if (cost > 1.0) cost=2.0-cost;    
-	if (cost < -1.0) cost=-2.0-cost;    
+	if (cost > 1.0) cost=2.0-cost;	
+	if (cost < -1.0) cost=-2.0-cost;	
 
 	newcoords[PHI][t1] = phi;
 	newcoords[CHI][t1] = chi;
@@ -2828,14 +2835,14 @@ void MCRot3DstepPIGS(int it1, int offset, int gatom, int type, double step,doubl
 	int itr0, itr1;
 	if (it1 < (NumbRotTimes-1))
 	{
-		itr0 = it1*RotRatio;     // interval to average over
-		itr1 = itr0+RotRatio;     // translational time slices
+		itr0 = it1*RotRatio;	 // interval to average over
+		itr1 = itr0+RotRatio;	 // translational time slices
 		for (int it=itr0;it<itr1;it++)  // average over tr time slices
 		pot_old+=PotRotE3DPIGS(gatom,Eulan1,it, it1);
 	}
 	else if (it1 == (NumbRotTimes-1))
 	{
-		itr0 = NumbTimes-1;     // interval to average over
+		itr0 = NumbTimes-1;	 // interval to average over
 		pot_old=PotRotE3DPIGS(gatom,Eulan1,itr0, it1);
 	}
 
@@ -2854,22 +2861,22 @@ void MCRot3DstepPIGS(int it1, int offset, int gatom, int type, double step,doubl
 	double pot_new  = 0.0;
 	if (it1 < (NumbRotTimes-1))
 	{
-		itr0 = it1*RotRatio;     // interval to average over
-		itr1 = itr0+RotRatio;     // translational time slices
+		itr0 = it1*RotRatio;	 // interval to average over
+		itr1 = itr0+RotRatio;	 // translational time slices
 		for (int it=itr0;it<itr1;it++)  // average over tr time slices
 		pot_new  += PotRotE3DPIGS(gatom,Eulan1,it,it1);
 	}
-     else if (it1 == (NumbRotTimes-1))
+	 else if (it1 == (NumbRotTimes-1))
 	{
-		itr0 = NumbTimes-1;     // interval to average over
+		itr0 = NumbTimes-1;	 // interval to average over
 		pot_new  = PotRotE3DPIGS(gatom,Eulan1,itr0,it1);
 	}
 	double rd;
 
 	if(RotDenType == 0)
-    {
-    	if (dens_old>RZERO) rd = dens_new/dens_old;
-        else rd = 1.0;
+	{
+		if (dens_old>RZERO) rd = dens_new/dens_old;
+		else rd = 1.0;
 		if (it1 < (NumbRotTimes-1))
 		{
 			rd *= exp(-MCTau*(pot_new-pot_old));
@@ -2878,18 +2885,18 @@ void MCRot3DstepPIGS(int it1, int offset, int gatom, int type, double step,doubl
 		{
 			rd *= exp(-(MCTau/RotRatio)*(pot_new-pot_old));
 		}
-    }
+	}
 
 	bool Accepted = false;
 	if(RotDenType == 0)
 	{
-		if (rd>1.0)         Accepted = true;
+		if (rd>1.0)		 Accepted = true;
 		else if (rd>rand4) Accepted = true;
-    }
+	}
 
 	//MCTotal[type][MCROTAT] += 1.0;  
 	MCRotChunkTot +=1.0;
-      
+	  
 	if (Accepted)
 	{
 		//MCAccep[type][MCROTAT] += 1.0;
@@ -2905,7 +2912,7 @@ void MCRot3DstepPIGS(int it1, int offset, int gatom, int type, double step,doubl
 		//MCCosine[AXIS_Z][t1] = cost;
 		//This MCCosine will be used in estimating correlation function of the orientation of one molecule-fixed axis in GetRCF
 		//and Ieff about and perpendicular to one molecule-ixed axis.
-	}	      
+	}		  
 }
 
 void MCRot3DstepSwap(int it1, int offset, int gatom, int type, double step, double rand1, double rand2, double rand3, double rand4, int IROTSYM, int NFOLD_ROT, double &MCRotChunkTot, double &MCRotChunkAcp, string Distribution) //Original function is MCRot3Dstep()
@@ -2913,7 +2920,7 @@ void MCRot3DstepSwap(int it1, int offset, int gatom, int type, double step, doub
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
 
-	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1
+	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1
 	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0
 	  
 	int t0 = offset + it0;
@@ -2952,12 +2959,12 @@ void MCRot3DstepSwap(int it1, int offset, int gatom, int type, double step, doub
 	chi = fmod(chi,2.0*M_PI);
 
 	if (cost >  1.0) {
-		cost = 2.0 - cost;    
+		cost = 2.0 - cost;	
 		//phi  = phi + M_PI;
 	}		 
 
 	if (cost < -1.0) {
-		cost = -2.0 - cost;    
+		cost = -2.0 - cost;	
 		//phi  = phi  + M_PI;
 	}		  
 
@@ -2994,7 +3001,7 @@ void MCRot3DstepSwap(int it1, int offset, int gatom, int type, double step, doub
 	GetIndex(iRefAtom, type, particleA1Min, particleA1Max, particleA2Min, particleA2Max);
 
 	int beadMminus1 = (((NumbRotTimes-1)/2)-1);
-	int beadM       = ((NumbRotTimes-1)/2);
+	int beadM	   = ((NumbRotTimes-1)/2);
 
 	double dens_old;
 	if (RotDenType == 0) 
@@ -3027,8 +3034,8 @@ void MCRot3DstepSwap(int it1, int offset, int gatom, int type, double step, doub
 
 	double pot_old  = 0.0;
 
-	int itr0 = it1*RotRatio;     // interval to average over
-	int itr1 = itr0+RotRatio;     // translational time slices
+	int itr0 = it1*RotRatio;	 // interval to average over
+	int itr1 = itr0+RotRatio;	 // translational time slices
 
 	for (int it=itr0;it<itr1;it++) {  // average over tr time slices
 		pot_old+=(PotRotE3DSwap(iRefAtom,gatom,Eulan1,it,Distribution));
@@ -3072,24 +3079,24 @@ void MCRot3DstepSwap(int it1, int offset, int gatom, int type, double step, doub
 	for (int it=itr0;it<itr1;it++) {
 		pot_new  += (PotRotE3DSwap(iRefAtom,gatom,Eulan1,it,Distribution));
 	}
-     
+	 
 	double rd;
 
 	if (RotDenType == 0) {
-    	if (dens_old>RZERO) rd = dens_new/dens_old;
-        else rd = 1.0;
-        rd *= exp(-MCTau*(pot_new-pot_old));
-    }
+		if (dens_old>RZERO) rd = dens_new/dens_old;
+		else rd = 1.0;
+		rd *= exp(-MCTau*(pot_new-pot_old));
+	}
 
 	bool Accepted = false;
 	if(RotDenType == 0) {
-		if (rd>1.0)         Accepted = true;
+		if (rd>1.0)		 Accepted = true;
 		else if (rd>rand4) Accepted = true;
-    }
+	}
 
 	//MCTotal[type][MCROTAT] += 1.0;  
 	MCRotChunkTot +=1.0;
-      
+	  
 	if (Accepted)
 	{
 		//MCAccep[type][MCROTAT] += 1.0;
@@ -3105,7 +3112,7 @@ void MCRot3DstepSwap(int it1, int offset, int gatom, int type, double step, doub
 		MCCosine[AXIS_Z][t1]=cost;
 		//This MCCosine will be used in estimating correlation function of the orientation of one molecule-fixed axis in GetRCF
 		//and Ieff about and perpendicular to one molecule-ixed axis.
-	}	      
+	}		  
 }
 
 void MCRot3DstepBrokenPath(int it1, int offset, int gatom, int type, double step,double rand1,double rand2,double rand3,double rand4,int IROTSYM, int NFOLD_ROT,double &MCRotChunkTot,double &MCRotChunkAcp) //Original function is MCRot3Dstep()
@@ -3113,7 +3120,7 @@ void MCRot3DstepBrokenPath(int it1, int offset, int gatom, int type, double step
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
 
-	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1
+	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1
 	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0
 	  
 	int t0 = offset + it0;
@@ -3153,13 +3160,13 @@ void MCRot3DstepBrokenPath(int it1, int offset, int gatom, int type, double step
 
 	if (cost >  1.0)
 	{
-		cost = 2.0 - cost;    
+		cost = 2.0 - cost;	
 		//phi  = phi + M_PI;
 	}		 
 
 	if (cost < -1.0)
 	{
-		cost = -2.0 - cost;    
+		cost = -2.0 - cost;	
 		//phi  = phi  + M_PI;
 	}		  
 
@@ -3192,7 +3199,7 @@ void MCRot3DstepBrokenPath(int it1, int offset, int gatom, int type, double step
 	GetIndex(iRefAtom, type, particleA1Min, particleA1Max, particleA2Min, particleA2Max);
 
 	int beadMminus1 = (((NumbRotTimes-1)/2)-1);
-	int beadM       = ((NumbRotTimes-1)/2);
+	int beadM	   = ((NumbRotTimes-1)/2);
 
 	double dens_old;
 	if (RotDenType == 0) 
@@ -3212,8 +3219,8 @@ void MCRot3DstepBrokenPath(int it1, int offset, int gatom, int type, double step
 
 	double pot_old  = 0.0;
 
-	int itr0 = it1*RotRatio;     // interval to average over
-	int itr1 = itr0+RotRatio;     // translational time slices
+	int itr0 = it1*RotRatio;	 // interval to average over
+	int itr1 = itr0+RotRatio;	 // translational time slices
 
 	for (int it=itr0;it<itr1;it++)  // average over tr time slices
 	pot_old+=(PotRotE3DBrokenPath(iRefAtom,gatom,Eulan1,it));
@@ -3241,26 +3248,26 @@ void MCRot3DstepBrokenPath(int it1, int offset, int gatom, int type, double step
 	double pot_new  = 0.0;
 	for (int it=itr0;it<itr1;it++) 
 	pot_new  += (PotRotE3DBrokenPath(iRefAtom,gatom,Eulan1,it));
-     
+	 
 	double rd;
 
 	if(RotDenType == 0)
-    {
-    	if (dens_old>RZERO) rd = dens_new/dens_old;
-        else rd = 1.0;
-        rd *= exp(- MCTau*(pot_new-pot_old));
-    }
+	{
+		if (dens_old>RZERO) rd = dens_new/dens_old;
+		else rd = 1.0;
+		rd *= exp(- MCTau*(pot_new-pot_old));
+	}
 
 	bool Accepted = false;
 	if(RotDenType == 0)
 	{
-		if (rd>1.0)         Accepted = true;
+		if (rd>1.0)		 Accepted = true;
 		else if (rd>rand4) Accepted = true;
-    }
+	}
 
 	//MCTotal[type][MCROTAT] += 1.0;  
 	MCRotChunkTot +=1.0;
-      
+	  
 	if (Accepted)
 	{
 		//MCAccep[type][MCROTAT] += 1.0;
@@ -3276,7 +3283,7 @@ void MCRot3DstepBrokenPath(int it1, int offset, int gatom, int type, double step
 		MCCosine[AXIS_Z][t1]=cost;
 		//This MCCosine will be used in estimating correlation function of the orientation of one molecule-fixed axis in GetRCF
 		//and Ieff about and perpendicular to one molecule-ixed axis.
-	}	      
+	}		  
 }
 
 double GetDensity3DPIGS(int it1, double *Eulan0, double *Eulan1, double *Eulan2)
@@ -3393,7 +3400,7 @@ double PotRotE3D(int atom0, double *Eulang, int it)
 	int type0   =  MCType[atom0];
 
 #ifdef DEBUG_PIMC
-	const char *_proc_=__func__;         //  PotRotEnergy()
+	const char *_proc_=__func__;		 //  PotRotEnergy()
 
 	if ((type0 != IMTYPE) || (MCAtom[type0].molecule == 0))
 	nrerror(_proc_,"Use PotEnergy(int atom0, double **pos, int it)");
@@ -3432,7 +3439,7 @@ double PotRotE3D(int atom0, double *Eulang, int it)
 	if (MCAtom[type0].numb > 1)  
 	{
 		for (int atom1=0; atom1<NumbAtoms; atom1++)
-		if (atom1 != atom0)                    // skip "self-interaction"
+		if (atom1 != atom0)					// skip "self-interaction"
 		{	
 			int offset1 = atom1*NumbTimes;
 			int type1   = MCType[atom1];
@@ -3446,7 +3453,7 @@ double PotRotE3D(int atom0, double *Eulang, int it)
 
 			if (type1 != IMTYPE) // atom-rotor interaction
 			{
-				bool wline = true;                  // skip if the time slice between ira and masha
+				bool wline = true;				  // skip if the time slice between ira and masha
 
 				if (WORM && Worm.exists && (Worm.type == type1))  
 				wline = WorldLine((atom1-MCAtom[type1].offset/NumbTimes), it);
@@ -3465,7 +3472,7 @@ double PotRotE3D(int atom0, double *Eulang, int it)
 					double hatx[3];
 					double haty[3];
 					double hatz[3];
-					int    ivcord = 0;
+					int	ivcord = 0;
 					for (int id=0;id<NDIM;id++)
 					{
 						RCOM[id] = MCCoords[id][t0];
@@ -3523,7 +3530,7 @@ double PotRotE3DPIGS(int atom0, double *Eulang, int it, int itrot)   //Original 
 	string stype = MCAtom[type0].type;
 	double spot = 0.0;
 #ifdef DEBUG_PIMC
-	const char *_proc_=__func__;         //  PotRotEnergy()
+	const char *_proc_=__func__;		 //  PotRotEnergy()
 
 #ifdef MBPOLPOT
 	x2o::mbpol pot;
@@ -3542,7 +3549,7 @@ double PotRotE3DPIGS(int atom0, double *Eulang, int it, int itrot)   //Original 
 #ifndef WATERCLUSTER
 		for (int atom1=0; atom1<NumbAtoms; atom1++)
 		{
-			if (atom1 != atom0)                    // skip "self-interaction"
+			if (atom1 != atom0)					// skip "self-interaction"
 			{	
 				int type1   = MCType[atom1];
 				int offset1 = MCAtom[type1].offset+atom1*NumbTimes;
@@ -3555,21 +3562,21 @@ double PotRotE3DPIGS(int atom0, double *Eulang, int it, int itrot)   //Original 
 					double Eulang_2[3];
 					double E_2H2O;
 				   double dr[3];
-                   for (int id=NDIMinit;id<NDIM;id++)
-                   {
-                        if (MINIMAGE)
-                        {
-                            dr[id]  = (MCCoords[id][t0] - MCCoords[id][t1]);
-                            //dr[id] -= (BoxSize*rint(dr[id]/BoxSize));
-                            dr[id] -= (Distance*rint(dr[id]/Distance));
-                            com_1[id]=MCCoords[id][t0];
-                            com_2[id]=MCCoords[id][t0]-dr[id];
-                        }
-                        else
-                        {
-                            com_1[id]=MCCoords[id][t0];
-                            com_2[id]=MCCoords[id][t1];
-                        }
+				   for (int id=NDIMinit;id<NDIM;id++)
+				   {
+						if (MINIMAGE)
+						{
+							dr[id]  = (MCCoords[id][t0] - MCCoords[id][t1]);
+							//dr[id] -= (BoxSize*rint(dr[id]/BoxSize));
+							dr[id] -= (Distance*rint(dr[id]/Distance));
+							com_1[id]=MCCoords[id][t0];
+							com_2[id]=MCCoords[id][t0]-dr[id];
+						}
+						else
+						{
+							com_1[id]=MCCoords[id][t0];
+							com_2[id]=MCCoords[id][t1];
+						}
 					}
 					int	tm1=offset1+it/RotRatio;
 					Eulang_2[CTH]=acos(MCAngles[CTH][tm1]);
@@ -3590,7 +3597,7 @@ double PotRotE3DPIGS(int atom0, double *Eulang, int it, int itrot)   //Original 
 					double hatx[3];
 					double haty[3];
 					double hatz[3];
-					int    ivcord=0;
+					int	ivcord=0;
 					for (int id=0;id<NDIM;id++)
 					{
 						RCOM[id] = MCCoords[id][t0];
@@ -3710,15 +3717,15 @@ double PotRotE3DPIGS(int atom0, double *Eulang, int it, int itrot)   //Original 
 		}
 	}
 
-    double weight = 1.0;
-    if ((itrot == 0) || (itrot == (NumbRotTimes - 1))) weight = 0.5;
+	double weight = 1.0;
+	if ((itrot == 0) || (itrot == (NumbRotTimes - 1))) weight = 0.5;
 	return (weight*spot);
 }
 
 double PotRotE3DSwap(int iRefAtom, int atom0, double *Eulang, int it, string Distribution)   
 {
 
-	const char *_proc_=__func__;        
+	const char *_proc_=__func__;		
 	if (NumbAtoms < 2) nrerror(_proc_,"Nedd many non-linear rotors");
 
 	int type0   =  MCType[atom0];
@@ -3727,7 +3734,7 @@ double PotRotE3DSwap(int iRefAtom, int atom0, double *Eulang, int it, string Dis
 	int t0 = offset0 + it;
 
 #ifdef DEBUG_PIMC
-	//const char *_proc_=__func__;         //  PotRotEnergy()
+	//const char *_proc_=__func__;		 //  PotRotEnergy()
 
 	if ((type0 != IMTYPE) || (MCAtom[type0].molecule == 0))
 	nrerror(_proc_,"Use PotEnergy(int atom0, double **pos, int it)");
@@ -3738,9 +3745,9 @@ double PotRotE3DSwap(int iRefAtom, int atom0, double *Eulang, int it, string Dis
 
 	double spot, spotSwap;
 
-    double weight, weight1;
+	double weight, weight1;
 	weight = 1.0;
-    if ((it == 0) || (it == (NumbRotTimes - 1))) weight = 0.5;
+	if ((it == 0) || (it == (NumbRotTimes - 1))) weight = 0.5;
 
 	int atom1Init, NumbAtoms1;
 	int particleA1Min = 0;
@@ -3762,7 +3769,7 @@ double PotRotE3DSwap(int iRefAtom, int atom0, double *Eulang, int it, string Dis
 
 	spot = 0.0;
 	for (int atom1 = atom1Init; atom1 < NumbAtoms1; atom1++) {
-	if (atom1 != atom0)                    // skip "self-interaction"
+	if (atom1 != atom0)					// skip "self-interaction"
 	{	
 		int type1   = MCType[atom1];
 		int offset1 = atom1*NumbTimes;
@@ -3864,7 +3871,7 @@ double PotRotE3DSwap(int iRefAtom, int atom0, double *Eulang, int it, string Dis
 double PotRotE3DBrokenPath(int iRefAtom, int atom0, double *Eulang, int it)   
 {
 
-	const char *_proc_=__func__;        
+	const char *_proc_=__func__;		
 	if (NumbAtoms < 2) nrerror(_proc_,"Nedd many non-linear rotors");
 
 	int type0   =  MCType[atom0];
@@ -3873,7 +3880,7 @@ double PotRotE3DBrokenPath(int iRefAtom, int atom0, double *Eulang, int it)
 	int t0 = offset0 + it;
 
 #ifdef DEBUG_PIMC
-	//const char *_proc_=__func__;         //  PotRotEnergy()
+	//const char *_proc_=__func__;		 //  PotRotEnergy()
 
 	if ((type0 != IMTYPE) || (MCAtom[type0].molecule == 0))
 	nrerror(_proc_,"Use PotEnergy(int atom0, double **pos, int it)");
@@ -3884,9 +3891,9 @@ double PotRotE3DBrokenPath(int iRefAtom, int atom0, double *Eulang, int it)
 
 	double spot;
 
-    double weight, weight1;
+	double weight, weight1;
 	weight = 1.0;
-    if (it == 0 || it == (NumbRotTimes - 1)) weight = 0.5;
+	if (it == 0 || it == (NumbRotTimes - 1)) weight = 0.5;
 
 	int atom1Init, NumbAtoms1;
 	int particleA1Min = 0;
@@ -3908,7 +3915,7 @@ double PotRotE3DBrokenPath(int iRefAtom, int atom0, double *Eulang, int it)
 
 	spot = 0.0;
 	for (int atom1 = atom1Init; atom1 < NumbAtoms1; atom1++)
-	if (atom1 != atom0)                    // skip "self-interaction"
+	if (atom1 != atom0)					// skip "self-interaction"
 	{	
 		int type1   = MCType[atom1];
 		int offset1 = atom1*NumbTimes;
@@ -3961,253 +3968,253 @@ double PotEnergy(int atom0, double **pos)
    	double spot =  0.0;
 
    	for (int atom1 = 0; atom1 < NumbAtoms; atom1++)
-   	if (atom1 != atom0)                      // skip "self-interaction"
-   	{	    
-       	int type1   = MCType[atom1];
-       	int offset1 = NumbTimes*atom1; 
+   	if (atom1 != atom0)					  // skip "self-interaction"
+   	{		
+	   	int type1   = MCType[atom1];
+	   	int offset1 = NumbTimes*atom1; 
 
-       	double spot_pair=0.0;
+	   	double spot_pair=0.0;
 
-       	#pragma omp parallel for reduction(+: spot_pair)
-       	for (int it = 0; it < NumbTimes; it++) 	    
-       	{ 
+	   	#pragma omp parallel for reduction(+: spot_pair)
+	   	for (int it = 0; it < NumbTimes; it++) 		
+	   	{ 
 			int t0 = offset0 + it;
-       		int t1 = offset1 + it;
+	   		int t1 = offset1 + it;
 
-	        string stype = MCAtom[type0].type;
+			string stype = MCAtom[type0].type;
 			if (stype == H2)
-	        {
-                double s1 = 0.0;
-                double s2 = 0.0;
-                double dr2 = 0.0;
+			{
+				double s1 = 0.0;
+				double s2 = 0.0;
+				double dr2 = 0.0;
 				double dr[3];
 
-                for (int id = 0; id < NDIM; id++)
-                {
-                    dr[id]  = (pos[id][t0] - MCCoords[id][t1]);
-                    dr2    += (dr[id]*dr[id]);
-                    double cst1 = (MCCoords[id][t1] - pos[id][t0])*MCCosine[id][t0];
-                    double cst2 = (MCCoords[id][t1] - pos[id][t0])*MCCosine[id][t1];
-                    s1 += cst1;
-                    s2 += cst2;
-                }
-                double r = sqrt(dr2);
-                double th1 = acos(s1/r);
-                double th2 = acos(s2/r);
+				for (int id = 0; id < NDIM; id++)
+				{
+					dr[id]  = (pos[id][t0] - MCCoords[id][t1]);
+					dr2	+= (dr[id]*dr[id]);
+					double cst1 = (MCCoords[id][t1] - pos[id][t0])*MCCosine[id][t0];
+					double cst2 = (MCCoords[id][t1] - pos[id][t0])*MCCosine[id][t1];
+					s1 += cst1;
+					s2 += cst2;
+				}
+				double r = sqrt(dr2);
+				double th1 = acos(s1/r);
+				double th2 = acos(s2/r);
 
-                double b1[3];
-                double b2[3];
-                double b3[3];
-                for (int id = 0; id < NDIM; id++)
-                {
-                    b1[id] = MCCosine[id][t0];
-                    b2[id] = (MCCoords[id][t1] - pos[id][t0])/r;
-                    b3[id] = MCCosine[id][t1];
-                }
-                VectorNormalisation(b1);
-                VectorNormalisation(b2);
-                VectorNormalisation(b3);
+				double b1[3];
+				double b2[3];
+				double b3[3];
+				for (int id = 0; id < NDIM; id++)
+				{
+					b1[id] = MCCosine[id][t0];
+					b2[id] = (MCCoords[id][t1] - pos[id][t0])/r;
+					b3[id] = MCCosine[id][t1];
+				}
+				VectorNormalisation(b1);
+				VectorNormalisation(b2);
+				VectorNormalisation(b3);
 
-                //Calculation of dihedral angle 
-                double n1[3];
-                double n2[3];
-                double mm[3];
+				//Calculation of dihedral angle 
+				double n1[3];
+				double n2[3];
+				double mm[3];
 
-                CrossProduct(b2, b1, n1);
-                CrossProduct(b2, b3, n2);
-                CrossProduct(b2, n2, mm);
+				CrossProduct(b2, b1, n1);
+				CrossProduct(b2, b3, n2);
+				CrossProduct(b2, n2, mm);
 
-                double xx = DotProduct(n1, n2);
-                double yy = DotProduct(n1, mm);
+				double xx = DotProduct(n1, n2);
+				double yy = DotProduct(n1, mm);
 
-                double phi = atan2(yy, xx);
-                if (phi<0.0) phi += 2.0*M_PI;
+				double phi = atan2(yy, xx);
+				if (phi<0.0) phi += 2.0*M_PI;
 
-                //Dihedral angle calculation is completed here
-                double r1 = 0.74;// bond length in Angstrom
+				//Dihedral angle calculation is completed here
+				double r1 = 0.74;// bond length in Angstrom
 				r1 /= BOHRRADIUS;
-                double r2 = r1;
-                double rd = r/BOHRRADIUS;
-                double potl;
-                vh2h2_(&rd, &r1, &r2, &th1, &th2, &phi, &potl);
-                spot_pair += potl*CMRECIP2KL;
+				double r2 = r1;
+				double rd = r/BOHRRADIUS;
+				double potl;
+				vh2h2_(&rd, &r1, &r2, &th1, &th2, &phi, &potl);
+				spot_pair += potl*CMRECIP2KL;
 			}  //stype
 
 #ifdef IOWRITE
-           	bool wline = true;                  // skip if the time slice between ira and masha
+		   	bool wline = true;				  // skip if the time slice between ira and masha
 
-          	if (WORM && Worm.exists && (Worm.type == type1))  
-          	wline = WorldLine((atom1-MCAtom[type1].offset/NumbTimes), it);
-          
-          	if (wline)
-          	{
-          		int t0 = offset0 + it;
-          		int t1 = offset1 + it;
+		  	if (WORM && Worm.exists && (Worm.type == type1))  
+		  	wline = WorldLine((atom1-MCAtom[type1].offset/NumbTimes), it);
+		  
+		  	if (wline)
+		  	{
+		  		int t0 = offset0 + it;
+		  		int t1 = offset1 + it;
 
-          		double dr2 = 0.0;  		 
-          		for (int id=0;id<NDIM;id++)
+		  		double dr2 = 0.0;  		 
+		  		for (int id=0;id<NDIM;id++)
 	  			{
-             		dr[id]  = (pos[id][t0] - MCCoords[id][t1]);
-            
-             		if (MINIMAGE)
-             		dr[id] -= (BoxSize*rint(dr[id]/BoxSize));
+			 		dr[id]  = (pos[id][t0] - MCCoords[id][t1]);
+			
+			 		if (MINIMAGE)
+			 		dr[id] -= (BoxSize*rint(dr[id]/BoxSize));
 
-             		dr2    += (dr[id]*dr[id]);
-          		}
-	       	 
-//#ifdef _CUTOFF_	     
-//       		if (dr2<dljcutoff2)
+			 		dr2	+= (dr[id]*dr[id]);
+		  		}
+		   	 
+//#ifdef _CUTOFF_		 
+//	   		if (dr2<dljcutoff2)
 //#endif
-          		double r = sqrt(dr2);
+		  		double r = sqrt(dr2);
 
 //-------------- MOLECULES ----------------------
 
-          		int tm;
+		  		int tm;
 
-          		if ((MCAtom[type0].molecule == 1)||(MCAtom[type1].molecule == 1))  // 2D interaction 
-          		{ 
-              		int sgn = 1;                // set to -1 to correct the orientaion of dr
+		  		if ((MCAtom[type0].molecule == 1)||(MCAtom[type1].molecule == 1))  // 2D interaction 
+		  		{ 
+			  		int sgn = 1;				// set to -1 to correct the orientaion of dr
 
-              		tm = offset1 + it/RotRatio;
+			  		tm = offset1 + it/RotRatio;
 
-              		int typep = type1;           // define the model of interaction
+			  		int typep = type1;		   // define the model of interaction
 
-              		if (MCAtom[type0].molecule == 1)  // does not work for two molecules
-              		{
-                  		sgn = -1;   
+			  		if (MCAtom[type0].molecule == 1)  // does not work for two molecules
+			  		{
+				  		sgn = -1;   
 
-                  		tm  = offset0 + it/RotRatio;
+				  		tm  = offset0 + it/RotRatio;
 
-                  		typep = type0; 
-              		}
+				  		typep = type0; 
+			  		}
 
-              		double cost = 0.0;
-              		for (int id=0;id<NDIM;id++) // n*dr = r*cos(theta) 
-              		cost += (MCCosine[id][tm]*dr[id]);   	 
+			  		double cost = 0.0;
+			  		for (int id=0;id<NDIM;id++) // n*dr = r*cos(theta) 
+			  		cost += (MCCosine[id][tm]*dr[id]);   	 
 	 
-              		cost /= r;                  // cos(theta)
-              		cost *= sgn;                // correct the orientation 
+			  		cost /= r;				  // cos(theta)
+			  		cost *= sgn;				// correct the orientation 
 
-              		spot_pair += LPot2D(r,cost,typep);   
-          		}
+			  		spot_pair += LPot2D(r,cost,typep);   
+		  		}
 //----------------ATOM-NON-LINEAR MOLECULES----------------
-          		else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 0) && (MCAtom[type0].molecule != MCAtom[type1].molecule)) // 3D interaction
-          		{
-              		double RCOM[3];
-              		double Rpt[3];
-              		double Eulang[3];
-              		double vpot3d;
-              		double radret;
-              		double theret;
-              		double chiret;
-              		double hatx[3];
-              		double haty[3];
-              		double hatz[3];
-              		int    ivcord=0;
-              		if(MCAtom[type0].molecule == 2)
-              		{
-                 		tm  = offset0 + it/RotRatio;
-                 		for (int id=0;id<NDIM;id++)
-                 		{
-                    		RCOM[id] = pos[id][t0];
-                    		Rpt[id]  = MCCoords[id][t1];
-                 		}
-              		}
-              		else
-              		{
-                 		tm  = offset1 + it/RotRatio;
-                 		for (int id=0;id<NDIM;id++)
-                 		{
-                    		Rpt[id]  = pos[id][t0];
-                    		RCOM[id] = MCCoords[id][t1];
-                 		}
-              		}
-              		Eulang[PHI]=MCAngles[PHI][tm];
-              		Eulang[CTH]=acos(MCAngles[CTH][tm]);
-              		Eulang[CHI]=MCAngles[CHI][tm];
+		  		else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 0) && (MCAtom[type0].molecule != MCAtom[type1].molecule)) // 3D interaction
+		  		{
+			  		double RCOM[3];
+			  		double Rpt[3];
+			  		double Eulang[3];
+			  		double vpot3d;
+			  		double radret;
+			  		double theret;
+			  		double chiret;
+			  		double hatx[3];
+			  		double haty[3];
+			  		double hatz[3];
+			  		int	ivcord=0;
+			  		if(MCAtom[type0].molecule == 2)
+			  		{
+				 		tm  = offset0 + it/RotRatio;
+				 		for (int id=0;id<NDIM;id++)
+				 		{
+							RCOM[id] = pos[id][t0];
+							Rpt[id]  = MCCoords[id][t1];
+				 		}
+			  		}
+			  		else
+			  		{
+				 		tm  = offset1 + it/RotRatio;
+				 		for (int id=0;id<NDIM;id++)
+				 		{
+							Rpt[id]  = pos[id][t0];
+							RCOM[id] = MCCoords[id][t1];
+				 		}
+			  		}
+			  		Eulang[PHI]=MCAngles[PHI][tm];
+			  		Eulang[CTH]=acos(MCAngles[CTH][tm]);
+			  		Eulang[CHI]=MCAngles[CHI][tm];
 
-              		vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
+			  		vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
 
-              		spot_pair += vpot3d;
+			  		spot_pair += vpot3d;
 
-          		}
+		  		}
 //----------------ATOM-NON-LINEAR MOLECULES spherical----------------
-          		else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 1) && (MCAtom[type0].molecule != MCAtom[type1].molecule)) // spherical treatment for non-linear rotor
-          		{
+		  		else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 1) && (MCAtom[type0].molecule != MCAtom[type1].molecule)) // spherical treatment for non-linear rotor
+		  		{
 
-              		double radret,vpot3d;
-              		radret = r;
-              		vspher_(&radret,&vpot3d);
+			  		double radret,vpot3d;
+			  		radret = r;
+			  		vspher_(&radret,&vpot3d);
 
-              		spot_pair += vpot3d;
+			  		spot_pair += vpot3d;
 
-          		}
+		  		}
 //----------------- NonLinear ---- NonLinear------------------
-          		else if ( ((MCAtom[type0].molecule == 2) && (MCAtom[type1].molecule == 2)) && (MCAtom[IMTYPE].numb > 1) )
-          		{
-        		// GG:
-				//           cout<<"PotEnergy: ((MCAtom[type0].molecule == 2) && (MCAtom[type1].molecule == 2))"<<endl;
-      			//    if (MCType[atom1] == IMTYPE)
-        		//     {
-        		//      int t0 = offset0 + it;
-        //      	int t1 = offset1 + it;
-              		double com_1[3];
-              		double com_2[3];
-              		double Eulang_1[3];
-              		double Eulang_2[3];
-              		double E_2H2O;
-              		int t0 = offset0 + it;
-              		int t1 = offset1 + it;
-              		for (int id=0;id<NDIM;id++)
-              		{
-             //  		cout<<"id it pos[id][t0] "<<id<<" "<<it<<" "<<pos[id][t0]<<endl;
-             //  		cout<<"id it MCCoords[id][t1] "<<id<<" "<<it<<" "<<MCCoords[id][t1]<<endl;
-                   		com_1[id] = pos[id][t0];
-                   		com_2[id] = MCCoords[id][t1];
-              		}
-              		int tm0=offset0 + it/RotRatio;
-              		int tm1=offset1 + it/RotRatio;
-              		Eulang_1[PHI]=MCAngles[PHI][tm0];
-              		Eulang_1[CTH]=acos(MCAngles[CTH][tm0]);
-              		Eulang_1[CHI]=MCAngles[CHI][tm0];
-              		Eulang_2[PHI]=MCAngles[PHI][tm1];
-              		Eulang_2[CTH]=acos(MCAngles[CTH][tm1]);
-              		Eulang_2[CHI]=MCAngles[CHI][tm1];
-              		caleng_(com_1, com_2, &E_2H2O, Eulang_1, Eulang_2);
-//            		cout<<t0<<" "<<t1<<" "<<com_1[0]<<" "<<com_1[1]<<" "<<com_1[2]<<" "<<com_2[0]<<" "<<com_2[1]<<" "<<com_2[2]<<endl;
-//            		cout<<Eulang_1[0]<<" "<<Eulang_1[1]<<" "<<Eulang_1[2]<<" "<<Eulang_2[0]<<" "<<Eulang_2[1]<<" "<<Eulang_2[2]<<" "<<E_2H2O<<endl;
-              		spot_pair += E_2H2O;
-           //   }
-          		}
+		  		else if ( ((MCAtom[type0].molecule == 2) && (MCAtom[type1].molecule == 2)) && (MCAtom[IMTYPE].numb > 1) )
+		  		{
+				// GG:
+				//		   cout<<"PotEnergy: ((MCAtom[type0].molecule == 2) && (MCAtom[type1].molecule == 2))"<<endl;
+	  			//	if (MCType[atom1] == IMTYPE)
+				//	 {
+				//	  int t0 = offset0 + it;
+		//	  	int t1 = offset1 + it;
+			  		double com_1[3];
+			  		double com_2[3];
+			  		double Eulang_1[3];
+			  		double Eulang_2[3];
+			  		double E_2H2O;
+			  		int t0 = offset0 + it;
+			  		int t1 = offset1 + it;
+			  		for (int id=0;id<NDIM;id++)
+			  		{
+			 //  		cout<<"id it pos[id][t0] "<<id<<" "<<it<<" "<<pos[id][t0]<<endl;
+			 //  		cout<<"id it MCCoords[id][t1] "<<id<<" "<<it<<" "<<MCCoords[id][t1]<<endl;
+				   		com_1[id] = pos[id][t0];
+				   		com_2[id] = MCCoords[id][t1];
+			  		}
+			  		int tm0=offset0 + it/RotRatio;
+			  		int tm1=offset1 + it/RotRatio;
+			  		Eulang_1[PHI]=MCAngles[PHI][tm0];
+			  		Eulang_1[CTH]=acos(MCAngles[CTH][tm0]);
+			  		Eulang_1[CHI]=MCAngles[CHI][tm0];
+			  		Eulang_2[PHI]=MCAngles[PHI][tm1];
+			  		Eulang_2[CTH]=acos(MCAngles[CTH][tm1]);
+			  		Eulang_2[CHI]=MCAngles[CHI][tm1];
+			  		caleng_(com_1, com_2, &E_2H2O, Eulang_1, Eulang_2);
+//					cout<<t0<<" "<<t1<<" "<<com_1[0]<<" "<<com_1[1]<<" "<<com_1[2]<<" "<<com_2[0]<<" "<<com_2[1]<<" "<<com_2[2]<<endl;
+//					cout<<Eulang_1[0]<<" "<<Eulang_1[1]<<" "<<Eulang_1[2]<<" "<<Eulang_2[0]<<" "<<Eulang_2[1]<<" "<<Eulang_2[2]<<" "<<E_2H2O<<endl;
+			  		spot_pair += E_2H2O;
+		   //   }
+		  		}
 //----------------------------------------------- 
-          		else 
-          		spot_pair += SPot1D(r,type1);    // 1D interaction
+		  		else 
+		  		spot_pair += SPot1D(r,type1);	// 1D interaction
 
 // it shoud be SPot1D(r,type0,type1) or  SPot1D(r,ind) with ind =type0*NumbTypes+type1
-       		} // wline  
+	   		} // wline  
 #endif
-       	} 
-      	spot += spot_pair;
-    } 
+	   	} 
+	  	spot += spot_pair;
+	} 
 
 #ifdef HARMONIC
    	double spot_beads=0.0;
 
    	#pragma omp parallel for reduction(+: spot_beads)
-   	for (int it = 0; it < NumbTimes; it++) 	    
+   	for (int it = 0; it < NumbTimes; it++) 		
    	{ 
    		int t0 = offset0 + it;
 
 		double spot3d = 0.0;
 		for (int id = 0; id < NDIM; id++)
-        {
-            spot3d += 0.5*MCCoords[id][t0]*MCCoords[id][t0];
-        }
+		{
+			spot3d += 0.5*MCCoords[id][t0]*MCCoords[id][t0];
+		}
 		double weight = 1.0;
 		if (!PIMC_SIM) { 
 			if (it == 0 || it == (NumbTimes-1)) weight = 0.5;
 		}
-        spot_beads   += weight*spot3d;
+		spot_beads   += weight*spot3d;
 	}
 	spot = spot_beads;
 #endif
@@ -4216,7 +4223,7 @@ double PotEnergy(int atom0, double **pos)
    	double spot_beads=0.0;
 
    	#pragma omp parallel for reduction(+: spot_beads)
-   	for (int it = 0; it < NumbTimes; it++) 	    
+   	for (int it = 0; it < NumbTimes; it++) 		
    	{ 
    		int t0 = offset0 + it;
 
@@ -4238,7 +4245,7 @@ double PotEnergy(int atom0, double **pos)
 	}
 	spot = spot_beads;
 #endif
-    return (spot);
+	return (spot);
 }
 
 void Reflect_MF_XZ(void)
@@ -4250,8 +4257,8 @@ void Reflect_MF_XZ(void)
 
    if(PrintYrfl)
    {
-      string fname="before_refY";
-      IOxyzAng(IOWrite,fname.c_str());
+	  string fname="before_refY";
+	  IOxyzAng(IOWrite,fname.c_str());
    }
 
 
@@ -4267,53 +4274,53 @@ void Reflect_MF_XZ(void)
    for (int molec=0;molec<MCAtom[IMTYPE].numb;molec++)
    {
 
-      int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
-      #pragma omp parallel for
-      for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
-      {
+	  int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
+	  #pragma omp parallel for
+	  for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
+	  {
 
-         int pMF = it_rot+offset;
+		 int pMF = it_rot+offset;
 
-         double RCOM[3];
-         double Rpt[3];
-         double Eulang[3];
-         double vpot3d;
-         double radret;
-         double theret;
-         double chiret;
-         double hatx[3];
-         double haty[3];
-         double hatz[3];
-         int    ivcord = 1;
+		 double RCOM[3];
+		 double Rpt[3];
+		 double Eulang[3];
+		 double vpot3d;
+		 double radret;
+		 double theret;
+		 double chiret;
+		 double hatx[3];
+		 double haty[3];
+		 double hatz[3];
+		 int	ivcord = 1;
 
-         for (int id=0;id<NDIM;id++)
-         {
-//          Rpt[id]  = MCCoords[id][it_rot];
-            RCOM[id] = MCCoords[id][pMF];
-         }
+		 for (int id=0;id<NDIM;id++)
+		 {
+//		  Rpt[id]  = MCCoords[id][it_rot];
+			RCOM[id] = MCCoords[id][pMF];
+		 }
 
-         Eulang[PHI]=MCAngles[PHI][pMF];
-         Eulang[CTH]=acos(MCAngles[CTH][pMF]);
-         Eulang[CHI]=MCAngles[CHI][pMF];
+		 Eulang[PHI]=MCAngles[PHI][pMF];
+		 Eulang[CTH]=acos(MCAngles[CTH][pMF]);
+		 Eulang[CHI]=MCAngles[CHI][pMF];
 
-         vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
+		 vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
 
 /*
-         cout<<"in C"<<endl;
-         for (int dim=0;dim<NDIM;dim++)
-         {
-            cout<<RCOM[dim]<<" "<<hatx[dim]<<" "<<haty[dim]<<" "<<hatz[dim]<<" "<<Eulang[dim]<<endl;
-         }
+		 cout<<"in C"<<endl;
+		 for (int dim=0;dim<NDIM;dim++)
+		 {
+			cout<<RCOM[dim]<<" "<<hatx[dim]<<" "<<haty[dim]<<" "<<hatz[dim]<<" "<<Eulang[dim]<<endl;
+		 }
 */
 
-         rflmfy_(RCOM,hatx,haty,hatz,Eulang);
+		 rflmfy_(RCOM,hatx,haty,hatz,Eulang);
 
-         MCAngles[PHI][pMF]=Eulang[PHI];
-         MCAngles[CTH][pMF]=cos(Eulang[CTH]);
-         MCAngles[CHI][pMF]=Eulang[CHI];
-//       cout<<"in C:"<<MCAngles[PHI][pMF]<<" "<<MCAngles[CTH][pMF]<<" "<<MCAngles[CHI][pMF]<<endl;
+		 MCAngles[PHI][pMF]=Eulang[PHI];
+		 MCAngles[CTH][pMF]=cos(Eulang[CTH]);
+		 MCAngles[CHI][pMF]=Eulang[CHI];
+//	   cout<<"in C:"<<MCAngles[PHI][pMF]<<" "<<MCAngles[CTH][pMF]<<" "<<MCAngles[CHI][pMF]<<endl;
 
-      }
+	  }
    }
 
 // reflect positions
@@ -4324,8 +4331,8 @@ void Reflect_MF_XZ(void)
    for (int it=0;it<NumbTimes;it++)
    {
 
-      int offset=MCAtom[atype].offset+NumbTimes*atom;
-      MCCoords[1][offset+it] *=-1.0;
+	  int offset=MCAtom[atype].offset+NumbTimes*atom;
+	  MCCoords[1][offset+it] *=-1.0;
 
    }
    }
@@ -4333,9 +4340,9 @@ void Reflect_MF_XZ(void)
 // print out coordinates after reflection
    if(PrintYrfl)
    {
-     string fname="after_refY";
-     IOxyzAng(IOWrite,fname.c_str());
-     PrintYrfl = 0;
+	 string fname="after_refY";
+	 IOxyzAng(IOWrite,fname.c_str());
+	 PrintYrfl = 0;
    }
 
 // calculate kinetic and potential energy
@@ -4359,8 +4366,8 @@ void Reflect_MF_YZ(void)
 
    if(PrintXrfl)
    {
-      string fname="before_refX";
-      IOxyzAng(IOWrite,fname.c_str());
+	  string fname="before_refX";
+	  IOxyzAng(IOWrite,fname.c_str());
    }
 
 
@@ -4375,53 +4382,53 @@ void Reflect_MF_YZ(void)
 // reflect Euler angles for all rotors
    for (int molec=0;molec<MCAtom[IMTYPE].numb;molec++)
    {
-      int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
-      #pragma omp parallel for
-      for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
-      {
+	  int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
+	  #pragma omp parallel for
+	  for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
+	  {
 
-         int pMF = it_rot+offset;
+		 int pMF = it_rot+offset;
 
-         double RCOM[3];
-         double Rpt[3];
-         double Eulang[3];
-         double vpot3d;
-         double radret;
-         double theret;
-         double chiret;
-         double hatx[3];
-         double haty[3];
-         double hatz[3];
-         int    ivcord = 1;
+		 double RCOM[3];
+		 double Rpt[3];
+		 double Eulang[3];
+		 double vpot3d;
+		 double radret;
+		 double theret;
+		 double chiret;
+		 double hatx[3];
+		 double haty[3];
+		 double hatz[3];
+		 int	ivcord = 1;
 
-         for (int id=0;id<NDIM;id++)
-         {
-//          Rpt[id]  = MCCoords[id][it_rot];
-            RCOM[id] = MCCoords[id][pMF];
-         }
+		 for (int id=0;id<NDIM;id++)
+		 {
+//		  Rpt[id]  = MCCoords[id][it_rot];
+			RCOM[id] = MCCoords[id][pMF];
+		 }
 
-         Eulang[PHI]=MCAngles[PHI][pMF];
-         Eulang[CTH]=acos(MCAngles[CTH][pMF]);
-         Eulang[CHI]=MCAngles[CHI][pMF];
+		 Eulang[PHI]=MCAngles[PHI][pMF];
+		 Eulang[CTH]=acos(MCAngles[CTH][pMF]);
+		 Eulang[CHI]=MCAngles[CHI][pMF];
 
-         vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
+		 vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
 
 /*
-         cout<<"in C"<<endl;
-         for (int dim=0;dim<NDIM;dim++)
-         {
-            cout<<RCOM[dim]<<" "<<hatx[dim]<<" "<<haty[dim]<<" "<<hatz[dim]<<" "<<Eulang[dim]<<endl;
-         }
+		 cout<<"in C"<<endl;
+		 for (int dim=0;dim<NDIM;dim++)
+		 {
+			cout<<RCOM[dim]<<" "<<hatx[dim]<<" "<<haty[dim]<<" "<<hatz[dim]<<" "<<Eulang[dim]<<endl;
+		 }
 */
 
-         rflmfx_(RCOM,hatx,haty,hatz,Eulang);
+		 rflmfx_(RCOM,hatx,haty,hatz,Eulang);
 
-         MCAngles[PHI][pMF]=Eulang[PHI];
-         MCAngles[CTH][pMF]=cos(Eulang[CTH]);
-         MCAngles[CHI][pMF]=Eulang[CHI];
-//       cout<<"in C:"<<MCAngles[PHI][pMF]<<" "<<MCAngles[CTH][pMF]<<" "<<MCAngles[CHI][pMF]<<endl;
+		 MCAngles[PHI][pMF]=Eulang[PHI];
+		 MCAngles[CTH][pMF]=cos(Eulang[CTH]);
+		 MCAngles[CHI][pMF]=Eulang[CHI];
+//	   cout<<"in C:"<<MCAngles[PHI][pMF]<<" "<<MCAngles[CTH][pMF]<<" "<<MCAngles[CHI][pMF]<<endl;
 
-      }
+	  }
    }
 
 // reflect positions
@@ -4432,8 +4439,8 @@ void Reflect_MF_YZ(void)
    for (int it=0;it<NumbTimes;it++)
    {
 
-      int offset=MCAtom[atype].offset+NumbTimes*atom;
-      MCCoords[1][offset+it] *=-1.0;
+	  int offset=MCAtom[atype].offset+NumbTimes*atom;
+	  MCCoords[1][offset+it] *=-1.0;
 
    }
    }
@@ -4441,9 +4448,9 @@ void Reflect_MF_YZ(void)
 // print out coordinates after reflection
    if(PrintXrfl)
    {
-     string fname="after_refX";
-     IOxyzAng(IOWrite,fname.c_str());
-     PrintXrfl = 0;
+	 string fname="after_refX";
+	 IOxyzAng(IOWrite,fname.c_str());
+	 PrintXrfl = 0;
    }
 
 // calculate kinetic and potential energy
@@ -4467,8 +4474,8 @@ void Reflect_MF_XY(void)
 
    if(PrintZrfl)
    {
-      string fname="before_refZ";
-      IOxyzAng(IOWrite,fname.c_str());
+	  string fname="before_refZ";
+	  IOxyzAng(IOWrite,fname.c_str());
    }
 
 
@@ -4483,53 +4490,53 @@ void Reflect_MF_XY(void)
 // reflect Euler angles for all rotors
    for (int molec=0;molec<MCAtom[IMTYPE].numb;molec++)
    {
-      int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
-      #pragma omp parallel for
-      for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
-      {
+	  int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
+	  #pragma omp parallel for
+	  for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
+	  {
 
-         int pMF = it_rot+offset;
+		 int pMF = it_rot+offset;
 
-         double RCOM[3];
-         double Rpt[3];
-         double Eulang[3];
-         double vpot3d;
-         double radret;
-         double theret;
-         double chiret;
-         double hatx[3];
-         double haty[3];
-         double hatz[3];
-         int    ivcord = 1;
+		 double RCOM[3];
+		 double Rpt[3];
+		 double Eulang[3];
+		 double vpot3d;
+		 double radret;
+		 double theret;
+		 double chiret;
+		 double hatx[3];
+		 double haty[3];
+		 double hatz[3];
+		 int	ivcord = 1;
 
-         for (int id=0;id<NDIM;id++)
-         {
-//          Rpt[id]  = MCCoords[id][it_rot];
-            RCOM[id] = MCCoords[id][pMF];
-         }
+		 for (int id=0;id<NDIM;id++)
+		 {
+//		  Rpt[id]  = MCCoords[id][it_rot];
+			RCOM[id] = MCCoords[id][pMF];
+		 }
 
-         Eulang[PHI]=MCAngles[PHI][pMF];
-         Eulang[CTH]=acos(MCAngles[CTH][pMF]);
-         Eulang[CHI]=MCAngles[CHI][pMF];
+		 Eulang[PHI]=MCAngles[PHI][pMF];
+		 Eulang[CTH]=acos(MCAngles[CTH][pMF]);
+		 Eulang[CHI]=MCAngles[CHI][pMF];
 
-         vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
+		 vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
 
 /*
-         cout<<"in C"<<endl;
-         for (int dim=0;dim<NDIM;dim++)
-         {
-            cout<<RCOM[dim]<<" "<<hatx[dim]<<" "<<haty[dim]<<" "<<hatz[dim]<<" "<<Eulang[dim]<<endl;
-         }
+		 cout<<"in C"<<endl;
+		 for (int dim=0;dim<NDIM;dim++)
+		 {
+			cout<<RCOM[dim]<<" "<<hatx[dim]<<" "<<haty[dim]<<" "<<hatz[dim]<<" "<<Eulang[dim]<<endl;
+		 }
 */
 
-         rflmfz_(RCOM,hatx,haty,hatz,Eulang);
+		 rflmfz_(RCOM,hatx,haty,hatz,Eulang);
 
-         MCAngles[PHI][pMF]=Eulang[PHI];
-         MCAngles[CTH][pMF]=cos(Eulang[CTH]);
-         MCAngles[CHI][pMF]=Eulang[CHI];
-//       cout<<"in C:"<<MCAngles[PHI][pMF]<<" "<<MCAngles[CTH][pMF]<<" "<<MCAngles[CHI][pMF]<<endl;
+		 MCAngles[PHI][pMF]=Eulang[PHI];
+		 MCAngles[CTH][pMF]=cos(Eulang[CTH]);
+		 MCAngles[CHI][pMF]=Eulang[CHI];
+//	   cout<<"in C:"<<MCAngles[PHI][pMF]<<" "<<MCAngles[CTH][pMF]<<" "<<MCAngles[CHI][pMF]<<endl;
 
-      }
+	  }
    }
 
 // reflect positions
@@ -4540,8 +4547,8 @@ void Reflect_MF_XY(void)
    for (int it=0;it<NumbTimes;it++)
    {
 
-      int offset=MCAtom[atype].offset+NumbTimes*atom;
-      MCCoords[1][offset+it] *=-1.0;
+	  int offset=MCAtom[atype].offset+NumbTimes*atom;
+	  MCCoords[1][offset+it] *=-1.0;
 
    }
    }
@@ -4549,9 +4556,9 @@ void Reflect_MF_XY(void)
 // print out coordinates after reflection
    if(PrintZrfl)
    {
-     string fname="after_refZ";
-     IOxyzAng(IOWrite,fname.c_str());
-     PrintZrfl = 0;
+	 string fname="after_refZ";
+	 IOxyzAng(IOWrite,fname.c_str());
+	 PrintZrfl = 0;
    }
 
 // calculate kinetic and potential energy
@@ -4578,11 +4585,11 @@ void RotSymConfig(void)
    double rot_before;
    if(MCAtom[IMTYPE].molecule == 2)
    {
-      rot_before = GetRotE3D();
+	  rot_before = GetRotE3D();
    }
    else if(MCAtom[IMTYPE].molecule == 1)
    {
-      rot_before = GetRotEnergy(); 
+	  rot_before = GetRotEnergy(); 
    }
 // cout<<"before:"<<kin<<" "<<spot<<" "<<srot<<endl;
 //*/
@@ -4591,44 +4598,44 @@ void RotSymConfig(void)
 // reflect Euler angles for one arbitrarily chosen rotor
    for (int molec=0;molec<MCAtom[IMTYPE].numb;molec++)
    {
-      if(rand > (double)molec/(double)MCAtom[IMTYPE].numb && rand <= (double)(molec+1)/(double)MCAtom[IMTYPE].numb)
-      {
-         int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
-         #pragma omp parallel for
-         for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
-         {
+	  if(rand > (double)molec/(double)MCAtom[IMTYPE].numb && rand <= (double)(molec+1)/(double)MCAtom[IMTYPE].numb)
+	  {
+		 int offset = MCAtom[IMTYPE].offset + molec*NumbTimes;
+		 #pragma omp parallel for
+		 for (int it_rot=0;it_rot<NumbTimes/RotRatio;it_rot++)
+		 {
 
-            int pMF = it_rot+offset;
+			int pMF = it_rot+offset;
 
-            if(MCAtom[IMTYPE].molecule == 2) // non-linear rotor
-            {
-               double chi=MCAngles[CHI][pMF] + 2.0*M_PI/(double)NFOLD_ROT;
+			if(MCAtom[IMTYPE].molecule == 2) // non-linear rotor
+			{
+			   double chi=MCAngles[CHI][pMF] + 2.0*M_PI/(double)NFOLD_ROT;
 
-               chi = fmod(chi,2.0*M_PI);
-               if(chi<0.0) chi = 2.0*M_PI + chi;
+			   chi = fmod(chi,2.0*M_PI);
+			   if(chi<0.0) chi = 2.0*M_PI + chi;
 
-               MCAngles[CHI][pMF] = chi;
-            }
+			   MCAngles[CHI][pMF] = chi;
+			}
 ///*
-            else if(MCAtom[IMTYPE].molecule == 1) // linear rotor, regardless of NFOLD_ROT
-            {
-               double phi  =  MCAngles[PHI][pMF] + M_PI;
-               MCAngles[CTH][pMF] *= -1.0;
+			else if(MCAtom[IMTYPE].molecule == 1) // linear rotor, regardless of NFOLD_ROT
+			{
+			   double phi  =  MCAngles[PHI][pMF] + M_PI;
+			   MCAngles[CTH][pMF] *= -1.0;
 
-               phi = fmod(phi,2.0*M_PI);
-               if(phi<0.0) phi = 2.0*M_PI + phi;
-               MCAngles[PHI][pMF] = phi;
-               double cost=MCAngles[CTH][pMF];
-               double sint=sqrt(1.0 - cost*cost);
-              MCCosine[AXIS_X][pMF] = sint*cos(phi);
-              MCCosine[AXIS_Y][pMF] = sint*sin(phi);
-              MCCosine[AXIS_Z][pMF] = cost;
+			   phi = fmod(phi,2.0*M_PI);
+			   if(phi<0.0) phi = 2.0*M_PI + phi;
+			   MCAngles[PHI][pMF] = phi;
+			   double cost=MCAngles[CTH][pMF];
+			   double sint=sqrt(1.0 - cost*cost);
+			  MCCosine[AXIS_X][pMF] = sint*cos(phi);
+			  MCCosine[AXIS_Y][pMF] = sint*sin(phi);
+			  MCCosine[AXIS_Z][pMF] = cost;
 
-            }
+			}
 //*/
 
-         }
-      }
+		 }
+	  }
    }
 
 
@@ -4639,11 +4646,11 @@ void RotSymConfig(void)
    double rot_after;
    if(MCAtom[IMTYPE].molecule == 2)
    {
-      rot_after = GetRotE3D();
+	  rot_after = GetRotE3D();
    }
    else if(MCAtom[IMTYPE].molecule == 1)
    {
-      rot_after = GetRotEnergy();
+	  rot_after = GetRotEnergy();
    }
 // cout<<"after:"<<skin<<" "<<spot<<" "<<srot<<endl;
    if((abs(kin_after-kin_before) > 0.01) || (abs(pot_after-pot_before) > 0.01) || (abs(rot_after-rot_before) > 0.05))
@@ -4660,166 +4667,166 @@ double PotEnergy(int atom0, double **pos, int it)
 {
    	int type0   = MCType[atom0];
    	int offset0 = NumbTimes*atom0;
-    int t0 = offset0 + it;
+	int t0 = offset0 + it;
 
    	double dr[3];
    	double spot = 0.0;
 
    	for (int atom1=0;atom1<NumbAtoms;atom1++)
-   	if (atom1 != atom0)                    // skip "self-interaction"
+   	if (atom1 != atom0)					// skip "self-interaction"
    	{	
-     	int type1   = MCType[atom1];
-     	int offset1 = NumbTimes*atom1; 
-        int t1 = offset1 + it;
+	 	int type1   = MCType[atom1];
+	 	int offset1 = NumbTimes*atom1; 
+		int t1 = offset1 + it;
 
 #ifdef IOWRITE
-     bool wline = true;                  // skip if the time slice between ira and masha
+	 bool wline = true;				  // skip if the time slice between ira and masha
 
-     if (WORM && Worm.exists && (Worm.type == type1))  
-     wline = WorldLine((atom1-MCAtom[type1].offset/NumbTimes), it);
-    
+	 if (WORM && Worm.exists && (Worm.type == type1))  
+	 wline = WorldLine((atom1-MCAtom[type1].offset/NumbTimes), it);
+	
 // PotEnergy (int, double) vs PotEnergy (int,int, double, int):
 // the difference only one line below (commented out)
 // this from PotEnergy (int, double) for (int it=0;it<NumbTimes;it++)
-     if (wline)
-     {  
-        int t0 = offset0 + it;
-        int t1 = offset1 + it;
+	 if (wline)
+	 {  
+		int t0 = offset0 + it;
+		int t1 = offset1 + it;
 
-        double dr2 = 0.0;  		 
-        for (int id=0;id<NDIM;id++)
-        {
-           dr[id]  = (pos[id][t0] - MCCoords[id][t1]);
+		double dr2 = 0.0;  		 
+		for (int id=0;id<NDIM;id++)
+		{
+		   dr[id]  = (pos[id][t0] - MCCoords[id][t1]);
 
-           if (MINIMAGE)
-           dr[id] -= (BoxSize*rint(dr[id]/BoxSize));
+		   if (MINIMAGE)
+		   dr[id] -= (BoxSize*rint(dr[id]/BoxSize));
  
-           dr2    += (dr[id]*dr[id]);
-        }
-	       	 
-//#ifdef _CUTOFF_	     
-//     if (dr2<dljcutoff2)
+		   dr2	+= (dr[id]*dr[id]);
+		}
+		   	 
+//#ifdef _CUTOFF_		 
+//	 if (dr2<dljcutoff2)
 //#endif
-       double r = sqrt(dr2);
+	   double r = sqrt(dr2);
 
 //-------------- MOLECULES ----------------------
 
-       int tm;
+	   int tm;
 
-       if ((MCAtom[type0].molecule == 1)||(MCAtom[type1].molecule == 1))  // 2D interaction 
-       { 
-          int sgn = 1;             // set to -1 to correct the orientaion of dr
+	   if ((MCAtom[type0].molecule == 1)||(MCAtom[type1].molecule == 1))  // 2D interaction 
+	   { 
+		  int sgn = 1;			 // set to -1 to correct the orientaion of dr
 
-          tm = offset1 + it/RotRatio;
+		  tm = offset1 + it/RotRatio;
 
-          int typep = type1;         // define the model of interaction
+		  int typep = type1;		 // define the model of interaction
 
-          if (MCAtom[type0].molecule == 1)  // does not work for two molecules
-          {
-             sgn = -1;   
-             tm  = offset0 + it/RotRatio;
-             typep = type0; 
-          }
+		  if (MCAtom[type0].molecule == 1)  // does not work for two molecules
+		  {
+			 sgn = -1;   
+			 tm  = offset0 + it/RotRatio;
+			 typep = type0; 
+		  }
 
-          double cost = 0.0;
-          for (int id=0;id<NDIM;id++) // n*dr = r*cos(theta) 
-          cost += (MCCosine[id][tm]*dr[id]);   	 
+		  double cost = 0.0;
+		  for (int id=0;id<NDIM;id++) // n*dr = r*cos(theta) 
+		  cost += (MCCosine[id][tm]*dr[id]);   	 
 	 
-          cost /= r;                  // cos(theta)
-          cost *= sgn;                // correct the orientation 
+		  cost /= r;				  // cos(theta)
+		  cost *= sgn;				// correct the orientation 
 
-          spot += LPot2D(r,cost,typep);   
-       }
+		  spot += LPot2D(r,cost,typep);   
+	   }
 //----------------ATOM-NON-LINEAR MOLECULES----------------
-       else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 0) &&(MCAtom[type0].molecule != MCAtom[type1].molecule) ) // 3D interaction
-       {
-           double RCOM[3];
-           double Rpt[3];
-           double Eulang[3];
-           double vpot3d;
-           double radret;
-           double theret;
-           double chiret;
-           double hatx[3];
-           double haty[3];
-           double hatz[3];
-           int    ivcord=0;
-           if(MCAtom[type0].molecule == 2)
-           {
-              tm  = offset0 + it/RotRatio;
-              for (int id=0;id<NDIM;id++)
-              {
-                 RCOM[id] = pos[id][t0];
-                 Rpt[id]  = MCCoords[id][t1];
-              }
-           }
-           else
-           {
-              tm  = offset1 + it/RotRatio;
-              for (int id=0;id<NDIM;id++)
-              {
-                 Rpt[id]  = pos[id][t0];
-                 RCOM[id] = MCCoords[id][t1];
-              }
-           }
-           Eulang[PHI]=MCAngles[PHI][tm];
-           Eulang[CTH]=acos(MCAngles[CTH][tm]);
-           Eulang[CHI]=MCAngles[CHI][tm];
+	   else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 0) &&(MCAtom[type0].molecule != MCAtom[type1].molecule) ) // 3D interaction
+	   {
+		   double RCOM[3];
+		   double Rpt[3];
+		   double Eulang[3];
+		   double vpot3d;
+		   double radret;
+		   double theret;
+		   double chiret;
+		   double hatx[3];
+		   double haty[3];
+		   double hatz[3];
+		   int	ivcord=0;
+		   if(MCAtom[type0].molecule == 2)
+		   {
+			  tm  = offset0 + it/RotRatio;
+			  for (int id=0;id<NDIM;id++)
+			  {
+				 RCOM[id] = pos[id][t0];
+				 Rpt[id]  = MCCoords[id][t1];
+			  }
+		   }
+		   else
+		   {
+			  tm  = offset1 + it/RotRatio;
+			  for (int id=0;id<NDIM;id++)
+			  {
+				 Rpt[id]  = pos[id][t0];
+				 RCOM[id] = MCCoords[id][t1];
+			  }
+		   }
+		   Eulang[PHI]=MCAngles[PHI][tm];
+		   Eulang[CTH]=acos(MCAngles[CTH][tm]);
+		   Eulang[CHI]=MCAngles[CHI][tm];
 
-           vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
+		   vcord_(Eulang,RCOM,Rpt,vtable,&Rgrd,&THgrd,&CHgrd,&Rvmax,&Rvmin,&Rvstep,&vpot3d,&radret,&theret,&chiret,hatx,haty,hatz,&ivcord);
 
-           spot += vpot3d;
+		   spot += vpot3d;
 
-       }
+	   }
 //----------------ATOM-NON-LINEAR MOLECULES spherical ----------------
-       else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 1)&& (MCAtom[type0].molecule != MCAtom[type1].molecule)) // spherical treatment for non-linear rotor
-       {
+	   else if ((((MCAtom[type0].molecule == 2)||(MCAtom[type1].molecule == 2)) && ISPHER == 1)&& (MCAtom[type0].molecule != MCAtom[type1].molecule)) // spherical treatment for non-linear rotor
+	   {
 
-           double radret,vpot3d;
-           radret = r;
-           vspher_(&radret,&vpot3d);
+		   double radret,vpot3d;
+		   radret = r;
+		   vspher_(&radret,&vpot3d);
 
-           spot += vpot3d;
+		   spot += vpot3d;
 
-       }
+	   }
 //----------- NonLinear ---- NonLinear----------------
-       else if  ( ((MCAtom[type0].molecule == 2)&&(MCAtom[type1].molecule == 2)) && (MCAtom[IMTYPE].numb > 1) )
-       {
-        // GG:
-      //    if (MCType[atom1] == IMTYPE)
-        //     {
-        //      int t0 = offset0 + it;
-        //      int t1 = offset1 + it;
-           double com_1[3];
-           double com_2[3];
-           double Eulang_1[3];
-           double Eulang_2[3];
-           double E_2H2O;
-           int t0 = offset0 + it;
-           int t1 = offset1 + it;
-           for (int id=0;id<NDIM;id++)
-           {
-                com_1[id] = pos[id][t0];
-                com_2[id] = MCCoords[id][t1];
-           }
-           int tm0=offset0 + it/RotRatio;
-           int tm1=offset1 + it/RotRatio;
-           Eulang_1[PHI]=MCAngles[PHI][tm0];
-           Eulang_1[CTH]=acos(MCAngles[CTH][tm0]);
-           Eulang_1[CHI]=MCAngles[CHI][tm0];
-           Eulang_2[PHI]=MCAngles[PHI][tm1];
-           Eulang_2[CTH]=acos(MCAngles[CTH][tm1]);
-           Eulang_2[CHI]=MCAngles[CHI][tm1];
-           caleng_(com_1, com_2, &E_2H2O,
-                      Eulang_1, Eulang_2);
-           spot += E_2H2O;
-           //   }
-       }
-       else
-       spot += SPot1D(r,type1);       // 1D interaction
+	   else if  ( ((MCAtom[type0].molecule == 2)&&(MCAtom[type1].molecule == 2)) && (MCAtom[IMTYPE].numb > 1) )
+	   {
+		// GG:
+	  //	if (MCType[atom1] == IMTYPE)
+		//	 {
+		//	  int t0 = offset0 + it;
+		//	  int t1 = offset1 + it;
+		   double com_1[3];
+		   double com_2[3];
+		   double Eulang_1[3];
+		   double Eulang_2[3];
+		   double E_2H2O;
+		   int t0 = offset0 + it;
+		   int t1 = offset1 + it;
+		   for (int id=0;id<NDIM;id++)
+		   {
+				com_1[id] = pos[id][t0];
+				com_2[id] = MCCoords[id][t1];
+		   }
+		   int tm0=offset0 + it/RotRatio;
+		   int tm1=offset1 + it/RotRatio;
+		   Eulang_1[PHI]=MCAngles[PHI][tm0];
+		   Eulang_1[CTH]=acos(MCAngles[CTH][tm0]);
+		   Eulang_1[CHI]=MCAngles[CHI][tm0];
+		   Eulang_2[PHI]=MCAngles[PHI][tm1];
+		   Eulang_2[CTH]=acos(MCAngles[CTH][tm1]);
+		   Eulang_2[CHI]=MCAngles[CHI][tm1];
+		   caleng_(com_1, com_2, &E_2H2O,
+					  Eulang_1, Eulang_2);
+		   spot += E_2H2O;
+		   //   }
+	   }
+	   else
+	   spot += SPot1D(r,type1);	   // 1D interaction
 
 // it shoud be SPot1D(r,type0,type1) or  SPot1D(r,ind) with ind =type0*NumbTypes+type1
-     	} // END sum over time slices 	   
+	 	} // END sum over time slices 	   
 #endif
 	}   // END sum over atoms
 
@@ -4834,7 +4841,7 @@ double PotRotEnergy(int atom0, double *Eulang0, int it)
 	int type0   =  MCType[atom0];
 #ifdef IOWRITE
 #ifdef DEBUG_PIMC
-	const char *_proc_=__func__;         //  PotRotEnergy()
+	const char *_proc_=__func__;		 //  PotRotEnergy()
 
 	if ((type0 != IMTYPE) || (MCAtom[type0].molecule == 0))
 	nrerror(_proc_,"Use PotEnergy(int atom0, double **pos, int it)");
@@ -4852,7 +4859,7 @@ double PotRotEnergy(int atom0, double *Eulang0, int it)
 	int offset0 =  atom0*NumbTimes;
 
 	for (int atom1=0;atom1<NumbAtoms;atom1++)
-	if (atom1 != atom0)                    // skip "self-interaction"
+	if (atom1 != atom0)					// skip "self-interaction"
 	{	
 		int offset1 = atom1*NumbTimes;
 		int type1   = MCType[atom1];
@@ -4862,11 +4869,11 @@ double PotRotEnergy(int atom0, double *Eulang0, int it)
 		nrerror(_proc_,"More then one molecular impurity type");
 #endif
 
-		bool wline = true;                  // skip if the time slice between ira and masha
+		bool wline = true;				  // skip if the time slice between ira and masha
 
 		if (WORM && Worm.exists && (Worm.type == type1))  
 		wline = WorldLine((atom1-MCAtom[type1].offset/NumbTimes), it);
-    
+	
 		if (wline)
 		{  
 			int t0 = offset0 + it;
@@ -4883,11 +4890,11 @@ double PotRotEnergy(int atom0, double *Eulang0, int it)
 					dr[id] -= (BoxSize*rint(dr[id]/BoxSize));
 				}
  
-				dr2    += (dr[id]*dr[id]);
+				dr2	+= (dr[id]*dr[id]);
 			}
-	       	 
-//#ifdef _CUTOFF_	     
-//     		if (dr2<dljcutoff2)
+		   	 
+//#ifdef _CUTOFF_		 
+//	 		if (dr2<dljcutoff2)
 //#endif
 			double r = sqrt(dr2);
 
@@ -4899,15 +4906,15 @@ double PotRotEnergy(int atom0, double *Eulang0, int it)
 			for (int id=0;id<NDIM;id++) // n*dr = r*cos(theta) 
 			cost += (cosine[id][tm]*dr[id]);   	 
 	 
-			cost /= r;                  // cos(theta)
-			cost *= sgn;                // correct the orientation 
-          	spot += (LPot2D(r,cost,type0));  
-     	} 
+			cost /= r;				  // cos(theta)
+			cost *= sgn;				// correct the orientation 
+		  	spot += (LPot2D(r,cost,type0));  
+	 	} 
 	}   // END sum over atoms
 #endif
 
 	double spotSwap = 0.0;
-    double weight, weight1;
+	double weight, weight1;
 	weight = 1.0;
 	if (PIGS_SIM)
 	{	
@@ -4916,8 +4923,8 @@ double PotRotEnergy(int atom0, double *Eulang0, int it)
 
 	if ( (MCAtom[type0].molecule == 4) && (MCAtom[type0].numb > 1) )
 	{
-	    int offset0 =  atom0*NumbRotTimes;
-        int t0  = offset0 + it;
+		int offset0 =  atom0*NumbRotTimes;
+		int t0  = offset0 + it;
 		double cosine[NDIM][NumbAtoms*NumbRotTimes];
 		cosine[0][t0] = sin(Eulang0[CTH])*cos(Eulang0[PHI]);
 		cosine[1][t0] = sin(Eulang0[CTH])*sin(Eulang0[PHI]);
@@ -4925,179 +4932,179 @@ double PotRotEnergy(int atom0, double *Eulang0, int it)
 
 		int atom1Init, NumbAtoms1;
 #ifdef ENTANGLEMENT
-   	    int particleA1Min = (NumbAtoms/2) - RefAtom;
-   	    int particleA1Max = particleA1Min + RefAtom - 1;
-   	    int particleA2Min = particleA1Max + 1;
-   	    int particleA2Max = particleA2Min + RefAtom - 1;
+   		int particleA1Min = (NumbAtoms/2) - RefAtom;
+   		int particleA1Max = particleA1Min + RefAtom - 1;
+   		int particleA2Min = particleA1Max + 1;
+   		int particleA2Max = particleA2Min + RefAtom - 1;
 
-        if (atom0 <= particleA1Max)
-        {
-            atom1Init  = 0;
-            NumbAtoms1 = (particleA1Max+1);
-        }
-        else
-        {
-            atom1Init  = particleA2Min;
-            NumbAtoms1 = NumbAtoms;
-        }
+		if (atom0 <= particleA1Max)
+		{
+			atom1Init  = 0;
+			NumbAtoms1 = (particleA1Max+1);
+		}
+		else
+		{
+			atom1Init  = particleA2Min;
+			NumbAtoms1 = NumbAtoms;
+		}
 #else
-        atom1Init  = 0;
-        NumbAtoms1 = NumbAtoms;
+		atom1Init  = 0;
+		NumbAtoms1 = NumbAtoms;
 #endif
-        spot = 0.0;
-        for (int atom1 = atom1Init; atom1 < NumbAtoms1; atom1++)
-        if (atom1 != atom0)                    
-        {
-            int offset1 = atom1*NumbTimes;
-            int t1  = offset1 + it;
+		spot = 0.0;
+		for (int atom1 = atom1Init; atom1 < NumbAtoms1; atom1++)
+		if (atom1 != atom0)					
+		{
+			int offset1 = atom1*NumbTimes;
+			int t1  = offset1 + it;
 
-	        string stype = MCAtom[type0].type;
+			string stype = MCAtom[type0].type;
 			if (stype == H2)
-	        {
-                double s1 = 0.0;
-                double s2 = 0.0;
-                double dr2 = 0.0;
+			{
+				double s1 = 0.0;
+				double s2 = 0.0;
+				double dr2 = 0.0;
 				double dr[3];
 
-                for (int id=0;id<NDIM;id++)
-                {
-                    dr[id]  = (MCCoords[id][t0] - MCCoords[id][t1]);
-                    dr2    += (dr[id]*dr[id]);
-                    double cst1 = (MCCoords[id][t1] - MCCoords[id][t0])*cosine[id][t0];
-                    double cst2 = (MCCoords[id][t1] - MCCoords[id][t0])*MCCosine[id][t1];
-                    s1 += cst1;
-                    s2 += cst2;
-                }
-                double r = sqrt(dr2);
-                double th1 = acos(s1/r);
-                double th2 = acos(s2/r);
+				for (int id=0;id<NDIM;id++)
+				{
+					dr[id]  = (MCCoords[id][t0] - MCCoords[id][t1]);
+					dr2	+= (dr[id]*dr[id]);
+					double cst1 = (MCCoords[id][t1] - MCCoords[id][t0])*cosine[id][t0];
+					double cst2 = (MCCoords[id][t1] - MCCoords[id][t0])*MCCosine[id][t1];
+					s1 += cst1;
+					s2 += cst2;
+				}
+				double r = sqrt(dr2);
+				double th1 = acos(s1/r);
+				double th2 = acos(s2/r);
 
-                double b1[3];
-                double b2[3];
-                double b3[3];
-                for (int id=0;id<NDIM;id++)
-                {
-                    b1[id] = cosine[id][t0];
-                    b2[id] = (MCCoords[id][t1] - MCCoords[id][t0])/r;
-                    b3[id] = MCCosine[id][t1];
-                }
-                VectorNormalisation(b1);
-                VectorNormalisation(b2);
-                VectorNormalisation(b3);
+				double b1[3];
+				double b2[3];
+				double b3[3];
+				for (int id=0;id<NDIM;id++)
+				{
+					b1[id] = cosine[id][t0];
+					b2[id] = (MCCoords[id][t1] - MCCoords[id][t0])/r;
+					b3[id] = MCCosine[id][t1];
+				}
+				VectorNormalisation(b1);
+				VectorNormalisation(b2);
+				VectorNormalisation(b3);
 
-                //Calculation of dihedral angle 
-                double n1[3];
-                double n2[3];
-                double mm[3];
+				//Calculation of dihedral angle 
+				double n1[3];
+				double n2[3];
+				double mm[3];
 
-                CrossProduct(b2, b1, n1);
-                CrossProduct(b2, b3, n2);
-                CrossProduct(b2, n2, mm);
+				CrossProduct(b2, b1, n1);
+				CrossProduct(b2, b3, n2);
+				CrossProduct(b2, n2, mm);
 
-                double xx = DotProduct(n1, n2);
-                double yy = DotProduct(n1, mm);
+				double xx = DotProduct(n1, n2);
+				double yy = DotProduct(n1, mm);
 
-                double phi = atan2(yy, xx);
-                if (phi<0.0) phi += 2.0*M_PI;
+				double phi = atan2(yy, xx);
+				if (phi<0.0) phi += 2.0*M_PI;
 
-                //Dihedral angle calculation is completed here
-                double r1 = 0.74;// bond length in Angstrom
+				//Dihedral angle calculation is completed here
+				double r1 = 0.74;// bond length in Angstrom
 				r1 /= BOHRRADIUS;
-                double r2 = r1;// bond length in bohr
-                double rd = r/BOHRRADIUS;
-                double potl;
-                vh2h2_(&rd, &r1, &r2, &th1, &th2, &phi, &potl);
-                spot += potl*CMRECIP2KL;
+				double r2 = r1;// bond length in bohr
+				double rd = r/BOHRRADIUS;
+				double potl;
+				vh2h2_(&rd, &r1, &r2, &th1, &th2, &phi, &potl);
+				spot += potl*CMRECIP2KL;
 			}  //stype
 
-		    if (stype == HF )
-            {
+			if (stype == HF )
+			{
 				weight1 = 1.0;
 #ifndef REGULARPATH
 #ifdef ENTANGLEMENT
 				if (((atom0 < particleA1Min) || (atom0 > particleA2Max)) && ((atom1 >= particleA1Min) && (atom1 <= particleA2Max)))
-            	{
-           			if (it == ((NumbRotTimes - 1)/2))
-              		{
-                   		weight1 = 0.5;
+				{
+		   			if (it == ((NumbRotTimes - 1)/2))
+			  		{
+				   		weight1 = 0.5;
 					}
-            	} 
-            	if (((atom0 >= particleA1Min) && (atom0 <= particleA2Max)) && ((atom1 < particleA1Min) || (atom1 > particleA2Max)))
-            	{
-            		if (it == ((NumbRotTimes - 1)/2))
-               		{
-                   		weight1 = 0.5;
+				} 
+				if (((atom0 >= particleA1Min) && (atom0 <= particleA2Max)) && ((atom1 < particleA1Min) || (atom1 > particleA2Max)))
+				{
+					if (it == ((NumbRotTimes - 1)/2))
+			   		{
+				   		weight1 = 0.5;
 					}
-            	} 
+				} 
 #endif
 #endif
 				double Eulang1[3];
 				Eulang1[PHI] = MCAngles[PHI][t1];
-        		Eulang1[CTH] = acos(MCAngles[CTH][t1]);
-        		Eulang1[CHI] = 0.0;
-        		spot += weight*weight1*PotFunc(atom0, atom1, Eulang0, Eulang1, it);
-            }  //stype
-        } //loop over atom1 (molecules)
+				Eulang1[CTH] = acos(MCAngles[CTH][t1]);
+				Eulang1[CHI] = 0.0;
+				spot += weight*weight1*PotFunc(atom0, atom1, Eulang0, Eulang1, it);
+			}  //stype
+		} //loop over atom1 (molecules)
 #ifdef SWAP
 		if (it == ((NumbRotTimes - 1)/2))
 		{
 			int atomSwapMin, atomSwapMax;
 			if (atom0 < particleA1Min)
-    	   	{
+		   	{
 				atomSwapMin = particleA2Min;
-                atomSwapMax = (particleA2Max + 1);
+				atomSwapMax = (particleA2Max + 1);
 			}
 			if (atom0 > particleA2Max)
-    	   	{
+		   	{
 				atomSwapMin = particleA1Min;
-                atomSwapMax = (particleA1Max + 1);
+				atomSwapMax = (particleA1Max + 1);
 			}
-	    	if ((atom0 >= particleA1Min) && (atom0 <= particleA1Max))
-       	    {
-			    atomSwapMin = (particleA2Max + 1);
-                atomSwapMax = NumbAtoms;
-		    }
-     		if ((atom0 >= particleA2Min) && (atom0 <= particleA2Max))
-         	{
-	     		atomSwapMin = 0;
-                atomSwapMax = particleA1Min;
-		    }
+			if ((atom0 >= particleA1Min) && (atom0 <= particleA1Max))
+	   		{
+				atomSwapMin = (particleA2Max + 1);
+				atomSwapMax = NumbAtoms;
+			}
+	 		if ((atom0 >= particleA2Min) && (atom0 <= particleA2Max))
+		 	{
+		 		atomSwapMin = 0;
+				atomSwapMax = particleA1Min;
+			}
 			spotSwap = 0.0;
-     		for (int atomSwap = atomSwapMin; atomSwap < atomSwapMax; atomSwap++)
-	    	{
-                int offsetSwap = NumbRotTimes*atomSwap;
-                int tSwap  = offsetSwap + it;
-	        	string stype = MCAtom[type0].type;
-                if (stype == HF )
-                {
+	 		for (int atomSwap = atomSwapMin; atomSwap < atomSwapMax; atomSwap++)
+			{
+				int offsetSwap = NumbRotTimes*atomSwap;
+				int tSwap  = offsetSwap + it;
+				string stype = MCAtom[type0].type;
+				if (stype == HF )
+				{
 					double EulangSwap[3];
 					EulangSwap[PHI] = MCAngles[PHI][tSwap];
-        			EulangSwap[CTH] = acos(MCAngles[CTH][tSwap]);
-        			EulangSwap[CHI] = 0.0;
-        			spotSwap += 0.5*PotFunc(atom0, atomSwap, Eulang0, EulangSwap, it);
-                }  //stype
-		    }
-        }
+					EulangSwap[CTH] = acos(MCAngles[CTH][tSwap]);
+					EulangSwap[CHI] = 0.0;
+					spotSwap += 0.5*PotFunc(atom0, atomSwap, Eulang0, EulangSwap, it);
+				}  //stype
+			}
+		}
 #endif
-    }
+	}
 
 	if ( (MCAtom[IMTYPE].molecule == 4) && (MCAtom[IMTYPE].numb == 1) )
 	{
-        double E12 = -2.0*DipoleMomentAU2*cos(Eulang0[CTH])/(RR*RR*RR);
-        spot        = E12*AuToKelvin;
-    }
-    double spot_cage;
+		double E12 = -2.0*DipoleMomentAU2*cos(Eulang0[CTH])/(RR*RR*RR);
+		spot		= E12*AuToKelvin;
+	}
+	double spot_cage;
 #ifdef CAGEPOT
-    double cost = cos(Eulang0[CTH]);
-    double phi = Eulang0[PHI];
-    if (phi < 0.0) phi = 2.0*M_PI + phi;
-    phi = fmod(phi,2.0*M_PI);
-    spot_cage = weight*LPot2DRotDOF(cost,phi,type0);
+	double cost = cos(Eulang0[CTH]);
+	double phi = Eulang0[PHI];
+	if (phi < 0.0) phi = 2.0*M_PI + phi;
+	phi = fmod(phi,2.0*M_PI);
+	spot_cage = weight*LPot2DRotDOF(cost,phi,type0);
 #else
-    spot_cage = 0.0;
+	spot_cage = 0.0;
 #endif
 	double spotReturn = (spot + spotSwap + spot_cage);
-    return spotReturn;
+	return spotReturn;
 }
 #endif
 
@@ -5107,10 +5114,10 @@ void ResetMCCounts(void)
    for (int type=0;type<NumbTypes;type++)
    for (int im=0;im<MCMAXMOVES;im++)
    {
-      MCTotal[type][im] = 0;
-      MCAccep[type][im] = 0;
-      MCTotalEndBeads[type][im] = 0;
-      MCAccepEndBeads[type][im] = 0;
+	  MCTotal[type][im] = 0;
+	  MCAccep[type][im] = 0;
+	  MCTotalEndBeads[type][im] = 0;
+	  MCAccepEndBeads[type][im] = 0;
    }
 }
 
@@ -5153,35 +5160,35 @@ double MCQuaternions(double Aa, double Bb, double Cc, double Dd)
 #ifdef PROPOSED
 int myRand(double *freq, double rand1)
 {
-    // Create and fill prefix array
-    int nn = NCOST*NPHI;
-    double prefix[nn];
-    prefix[0] = freq[0];
-    for (int i = 1; i < nn; ++i)
-    {
-        prefix[i] = prefix[i - 1] + freq[i];
-    }
+	// Create and fill prefix array
+	int nn = NCOST*NPHI;
+	double prefix[nn];
+	prefix[0] = freq[0];
+	for (int i = 1; i < nn; ++i)
+	{
+		prefix[i] = prefix[i - 1] + freq[i];
+	}
 
-    // prefix[n-1] is sum of all frequencies. Generate a random number
-    // with value from 1 to this sum
+	// prefix[n-1] is sum of all frequencies. Generate a random number
+	// with value from 1 to this sum
 
-    // Find index of ceiling of r in prefix arrat
-    int indexc = findCeil(prefix, rand1);
-    return indexc;
+	// Find index of ceiling of r in prefix arrat
+	int indexc = findCeil(prefix, rand1);
+	return indexc;
 }
 
 // Utility function to find ceiling of r in arr[l..h]
 int findCeil(double *arr, double rand1)
 {
-    int l = 0;
-    int h = NCOST*NPHI-1;
-    int mid;
-    while (l < h)
-    {
-        mid = l + ((h - l) >> 1); // Same as mid = (l+h)/2
-        (rand1 > arr[mid]) ? (l = mid + 1) : (h = mid);
-    }
-    return (arr[l] >= rand1) ? l : -1;
+	int l = 0;
+	int h = NCOST*NPHI-1;
+	int mid;
+	while (l < h)
+	{
+		mid = l + ((h - l) >> 1); // Same as mid = (l+h)/2
+		(rand1 > arr[mid]) ? (l = mid + 1) : (h = mid);
+	}
+	return (arr[l] >= rand1) ? l : -1;
 }
 #endif
 
@@ -5199,7 +5206,7 @@ double PotRotEnergyPIMC(int atom0, double *Eulang0, int it, int type0)
 			spot = 0.0;
 			for (int atom1 = 0; atom1 < NumbAtoms; atom1++)
 			{
-				if (atom1 != atom0)                    
+				if (atom1 != atom0)					
 				{
 					int type1 = MCType[atom1];
 					int offset1 = MCAtom[type1].offset+atom1*NumbTimes;
@@ -5222,7 +5229,7 @@ double PotRotEnergyPIMC(int atom0, double *Eulang0, int it, int type0)
 						for (int id=0;id<NDIM;id++)
 						{
 							dr[id]  = (MCCoords[id][t0] - MCCoords[id][t1]);
-							dr2    += (dr[id]*dr[id]);
+							dr2	+= (dr[id]*dr[id]);
 							double cst1 = (MCCoords[id][t1] - MCCoords[id][t0])*cosine[id][t0];
 							double cst2 = (MCCoords[id][t1] - MCCoords[id][t0])*MCCosine[id][t1];
 							s1 += cst1;
@@ -5290,26 +5297,26 @@ double PotRotEnergyPIMC(int atom0, double *Eulang0, int it, int type0)
 		{
 			spot = PotFunc(Eulang0);
 		}
-    }
+	}
 //
-    double spot_cage;
+	double spot_cage;
 #ifdef CAGEPOT
-    double cost = cos(Eulang0[CTH]);
-    double phi = Eulang0[PHI];
-    if (phi < 0.0) phi = 2.0*M_PI + phi;
-    phi = fmod(phi,2.0*M_PI);
-    spot_cage = LPot2DRotDOF(cost,phi,type0);
+	double cost = cos(Eulang0[CTH]);
+	double phi = Eulang0[PHI];
+	if (phi < 0.0) phi = 2.0*M_PI + phi;
+	phi = fmod(phi,2.0*M_PI);
+	spot_cage = LPot2DRotDOF(cost,phi,type0);
 #else
-    spot_cage = 0.0;
+	spot_cage = 0.0;
 #endif
 	double spotReturn = (spot + spot_cage);
-    return spotReturn;
+	return spotReturn;
 }
 
 void MCRotationsMoveCL(int type) 
 {
 #ifdef DEBUG_PIMC
-	const char *_proc_=__func__;    //  MCRotationsMoveCL() 
+	const char *_proc_=__func__;	//  MCRotationsMoveCL() 
    	if (type != IMTYPE)
    	nrerror(_proc_,"Wrong impurity type");
 
@@ -5321,7 +5328,7 @@ void MCRotationsMoveCL(int type)
    	double MCRotChunkTot = 0.0;
    	double MCRotChunkAcp = 0.0;
 
-   	RngStream Rng[omp_get_num_procs()];     // initialize a parallel RNG named "Rng"
+   	RngStream Rng[omp_get_num_procs()];	 // initialize a parallel RNG named "Rng"
    	double rand1,rand2,rand4;
    	int rand3;
 
@@ -5369,7 +5376,7 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
    	if (costRef<-1.0) costRef = -2.0 - costRef;
 	if (abs(costRef) > 1.0) 
 	{
-        cout<<"Upper or lower limit of costRef is excided " << costRef<<endl;
+		cout<<"Upper or lower limit of costRef is excided " << costRef<<endl;
 		exit(0);
 	}
 	*/
@@ -5399,8 +5406,8 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
 	for (int id=0;id<NDIM;id++) vectorAtom0[id]   = MCCosine[id][t0];
 	for (int id=0;id<NDIM;id++) newcoords[id][t0] = MCCosine[id][t0] - 2.0*DotProduct(vectorAtom0, randomVector)*randomVector[id];
 #ifdef TESTWRITE
-	cout<<"     "<<endl;
-	cout<<"     "<<endl;
+	cout<<"	 "<<endl;
+	cout<<"	 "<<endl;
 #endif
 
 	do 
@@ -5478,7 +5485,7 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
 	int itm = (it - 1);
 	int itp = (it + 1);
 
-	if (itm<0)             itm += NumbRotTimes; // NumbRotTimes - 1
+	if (itm<0)			 itm += NumbRotTimes; // NumbRotTimes - 1
 	if (itp>=NumbRotTimes) itp -= NumbRotTimes; // 0
 
 	double dens_old = 1.0;
@@ -5505,9 +5512,9 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
 		if (PIGS_SIM) { 
 			if (it == 0 || it == (NumbRotTimes - 1)) {
 				if (it == 0) dens_old *= SRotDens(p1, type);
-				else         dens_old *= SRotDens(p0, type);
+				else		 dens_old *= SRotDens(p0, type);
 			}
-			else             dens_old *= SRotDens(p0,type)*SRotDens(p1,type);
+			else			 dens_old *= SRotDens(p0,type)*SRotDens(p1,type);
 		}
 		if (PIMC_SIM) dens_old *= SRotDens(p0,type)*SRotDens(p1,type);
 
@@ -5524,9 +5531,9 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
 			if ((it == 0) || (it == (NumbRotTimes - 1)))
 			{
 				if (it == 0) dens_new *= SRotDens(p1, type);
-				else         dens_new *= SRotDens(p0, type);
+				else		 dens_new *= SRotDens(p0, type);
 			}
-			else             dens_new *= SRotDens(p0,type)*SRotDens(p1,type);
+			else			 dens_new *= SRotDens(p0,type)*SRotDens(p1,type);
 		}
 		if (PIGS_SIM) dens_new *= SRotDens(p0,type)*SRotDens(p1,type);
 // density computation ends here
@@ -5563,15 +5570,15 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
 				if (abs(atomCluster - atomAntiCluster)>1)
 				{
 					int offsetAntiCluster = NumbRotTimes*atomAntiCluster;  
-					int tAntiCluster      = offsetAntiCluster + it;
+					int tAntiCluster	  = offsetAntiCluster + it;
 
 					double EulangAntiCluster[3];
 					EulangAntiCluster[PHI] = MCAngles[PHI][tAntiCluster];
 					EulangAntiCluster[CTH] = acos(MCAngles[CTH][tAntiCluster]);
 					EulangAntiCluster[CHI] = MCAngles[CHI][tAntiCluster];
 
-					pot_old1     += PotFunc(atomCluster, atomAntiCluster, EulangCluster_old, EulangAntiCluster, it);
-					pot_new1     += PotFunc(atomCluster, atomAntiCluster, EulangCluster_new, EulangAntiCluster, it);
+					pot_old1	 += PotFunc(atomCluster, atomAntiCluster, EulangCluster_old, EulangAntiCluster, it);
+					pot_new1	 += PotFunc(atomCluster, atomAntiCluster, EulangCluster_new, EulangAntiCluster, it);
 				}
 			}
 			pot_old+=pot_old1;
@@ -5601,13 +5608,13 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
 		{
 			int atomCluster   = cluster[iAtom0];
 			int offsetCluster = NumbTimes*atomCluster;  
-			int tCluster      = offsetCluster + it;
+			int tCluster	  = offsetCluster + it;
 
 			for (int id=0;id<NDIM;id++) MCCosine[id][tCluster] = newcoords[id][tCluster];
 
-           	MCAngles[PHI][tCluster] = atan2(MCCosine[AXIS_Y][tCluster],MCCosine[AXIS_X][tCluster]);
-            if (MCAngles[PHI][tCluster] < 0.0) MCAngles[PHI][tCluster] += 2.0*M_PI;
-            MCAngles[CTH][tCluster] = MCCosine[AXIS_Z][tCluster];
+		   	MCAngles[PHI][tCluster] = atan2(MCCosine[AXIS_Y][tCluster],MCCosine[AXIS_X][tCluster]);
+			if (MCAngles[PHI][tCluster] < 0.0) MCAngles[PHI][tCluster] += 2.0*M_PI;
+			MCAngles[CTH][tCluster] = MCCosine[AXIS_Z][tCluster];
 		}
 	}
 	cluster.erase(cluster.begin(),cluster.end());
@@ -5615,8 +5622,8 @@ void MCRotLinStepCL(int it,int type,double step,double rand1,double rand2,int ra
 
 int ClusterGrowth(int type,double *randomVector,int atom0,int atom1,int t0,int it,RngStream *Rng, double **newcoords)
 {
-	int offset1    = NumbRotTimes*atom1;  
-	int t1         = offset1 + it;
+	int offset1	= NumbRotTimes*atom1;  
+	int t1		 = offset1 + it;
 
 	double Eulang0[3], Eulang1[3];
 	Eulang0[PHI]   = MCAngles[PHI][t0];
@@ -5654,8 +5661,8 @@ int ClusterGrowth(int type,double *randomVector,int atom0,int atom1,int t0,int i
 /*
 int ClusterGrowth(int type,double *randomVector,int atom0,int atom1,int t0,int it,RngStream *Rng, double **newcoords)
 {
-	int offset1    = MCAtom[type].offset+(NumbRotTimes*atom1);  
-	int t1         = offset1 + it;
+	int offset1	= MCAtom[type].offset+(NumbRotTimes*atom1);  
+	int t1		 = offset1 + it;
 
 	double Eulang0[NDIM], Eulang1[NDIM];
 	Eulang0[PHI]   = MCAngles[PHI][t0];
@@ -5707,7 +5714,7 @@ double PotEnergyPIGS(int atom0, double **pos, int it)
 {
    	int type0   = MCType[atom0];
    	int offset0 = MCAtom[type0].offset+atom0*NumbTimes;
-    int t0 = offset0 + it;
+	int t0 = offset0 + it;
 
    	double spot=0.0;
 
@@ -5716,7 +5723,7 @@ double PotEnergyPIGS(int atom0, double **pos, int it)
 	{
 		for (int atom1=0;atom1<NumbAtoms;atom1++)
 		{
-			if (atom1 != atom0)                    // skip "self-interaction"
+			if (atom1 != atom0)					// skip "self-interaction"
 			{	
 				int type1   = MCType[atom1];
 				int offset1 = MCAtom[type1].offset+atom1*NumbTimes;
@@ -5781,7 +5788,7 @@ double PotEnergyPIGS(int atom0, double **pos, int it)
 					double hatx[3];
 					double haty[3];
 					double hatz[3];
-					int    ivcord=0;
+					int	ivcord=0;
 					int tm;
 					if(MCAtom[type0].molecule == 2)
 					{
@@ -5814,7 +5821,7 @@ double PotEnergyPIGS(int atom0, double **pos, int it)
 #endif
 
 #ifdef HARMONIC
-    for (int id=0;id<NDIM;id++) spot+=0.5*pos[id][t0]*pos[id][t0];
+	for (int id=0;id<NDIM;id++) spot+=0.5*pos[id][t0]*pos[id][t0];
 #endif
 
 #ifdef WATERCLUSTER
@@ -5864,9 +5871,9 @@ double PotEnergyPIGS(int atom0, double **pos, int it)
 	} // NumbAtoms > 1
 #endif
 
-    double weight=1.0;
-    if ((it==0)||(it==(NumbTimes-1))) weight=0.5;
-    spot=weight*spot;
+	double weight=1.0;
+	if ((it==0)||(it==(NumbTimes-1))) weight=0.5;
+	spot=weight*spot;
    	return spot;
 }
 
@@ -5882,15 +5889,15 @@ double PotEnergyPIGS(int atom0, double **pos)
 	{
 		for (int atom1=0; atom1<NumbAtoms; atom1++)
 		{
-			if (atom1 != atom0)                      // skip "self-interaction"
-			{	    
+			if (atom1 != atom0)					  // skip "self-interaction"
+			{		
 				int type1=MCType[atom1];
 				string stype1=MCAtom[type1].type;
 				int offset1=MCAtom[type1].offset+atom1*NumbTimes; 
 
 				double spot_pair=0.0;
 				#pragma omp parallel for reduction(+: spot_pair)
-				for (int it=0; it<NumbTimes; it++) 	    
+				for (int it=0; it<NumbTimes; it++) 		
 				{ 
 					int t0=offset0+it;
 					int t1=offset1+it;
@@ -5957,7 +5964,7 @@ double PotEnergyPIGS(int atom0, double **pos)
 						double hatx[3];
 						double haty[3];
 						double hatz[3];
-						int    ivcord=0;
+						int	ivcord=0;
 						int tm;
 						if (MCAtom[type0].molecule == 2)
 						{
@@ -5988,24 +5995,24 @@ double PotEnergyPIGS(int atom0, double **pos)
 				spot += spot_pair;
 			} // atom1 != atom0
 		} // for loop over atom1
-    } // NumbAtoms > 1
+	} // NumbAtoms > 1
 #endif
 
 #ifdef HARMONIC
    	double spot_beads=0.0;
 
    	#pragma omp parallel for reduction(+: spot_beads)
-   	for (int it = 0; it < NumbTimes; it++) 	    
+   	for (int it = 0; it < NumbTimes; it++) 		
    	{ 
    		int t0 = offset0 + it;
 
 		double spot3d = 0.0;
 		for (int id = 0; id < NDIM; id++)
-        {
-            spot3d += 0.5*pos[id][t0]*pos[id][t0];
-        }
+		{
+			spot3d += 0.5*pos[id][t0]*pos[id][t0];
+		}
 		double weight = 1.0;
-        spot_beads   += weight*spot3d;
+		spot_beads   += weight*spot3d;
 	}
 	spot = spot_beads;
 #endif
@@ -6015,7 +6022,7 @@ double PotEnergyPIGS(int atom0, double **pos)
 	{
 		double spot_pair=0.0;
 		#pragma omp parallel for reduction(+: spot_pair)
-		for (int it=0; it<NumbTimes; it++) 	    
+		for (int it=0; it<NumbTimes; it++) 		
 		{ 
 			double weight=1.0;
 			if ((it==0)||(it==(NumbTimes-1))) weight=0.5;
@@ -6066,9 +6073,9 @@ double PotEnergyPIGS(int atom0, double **pos)
 			spot_pair += weight*E_2H2O*kcalmoleinvToKelvin;
 		} // loop ober beads
 		spot = spot_pair;
-    } // NumbAtoms > 1
+	} // NumbAtoms > 1
 #endif
-    return spot;
+	return spot;
 }
 
 
@@ -6088,7 +6095,7 @@ void MCRotationsMoveIndex(int type) // update all time slices for rotational deg
    	double MCRotChunkTot = 0.0;
    	double MCRotChunkAcp = 0.0;
 
-   	RngStream Rng[omp_get_num_procs()];     // initialize a parallel RNG named "Rng"
+   	RngStream Rng[omp_get_num_procs()];	 // initialize a parallel RNG named "Rng"
    	double rand1,rand2;
 
 #pragma omp parallel for reduction(+: MCRotChunkTot,MCRotChunkAcp) private(rand1,rand2)
@@ -6097,7 +6104,7 @@ void MCRotationsMoveIndex(int type) // update all time slices for rotational deg
 		for(int atom0=0;atom0<MCAtom[type].numb;atom0++)
 		{
 			int offset=MCAtom[type].offset+(NumbTimes*atom0);   // the same offset for rotational
-			int gatom=offset/NumbTimes;    // and translational degrees of freedom
+			int gatom=offset/NumbTimes;	// and translational degrees of freedom
 			rand1=runif(Rng);
 			rand2=runif(Rng);
 			if (PIMC_SIM) MCRotLinStepIndex(itrot,offset,gatom,type,rand1,rand2,MCRotChunkTot,MCRotChunkAcp);
@@ -6116,7 +6123,7 @@ void MCRotationsMoveIndex(int type) // update all time slices for rotational deg
 		for(int atom0=0;atom0<MCAtom[type].numb;atom0++)
 		{
 			int offset=MCAtom[type].offset+(NumbTimes*atom0);   // the same offset for rotational
-			int gatom=offset/NumbTimes;    // and translational degrees of freedom
+			int gatom=offset/NumbTimes;	// and translational degrees of freedom
 			rand1=runif(Rng);
 			rand2=runif(Rng);
 			if (PIMC_SIM) MCRotLinStepIndex(itrot,offset,gatom,type,rand1,rand2,MCRotChunkTot,MCRotChunkAcp);
@@ -6133,7 +6140,7 @@ void MCRotLinStepIndex(int it1,int offset,int gatom,int type,double rand1,double
 	int it0 = (it1 - 1);
 	int it2 = (it1 + 1);
 
-   	if (it0<0)             it0 += NumbRotTimes; // NumbRotTimes - 1
+   	if (it0<0)			 it0 += NumbRotTimes; // NumbRotTimes - 1
    	if (it2>=NumbRotTimes) it2 -= NumbRotTimes; // 0
 
    	int t0 = offset + it0;
@@ -6149,8 +6156,8 @@ void MCRotLinStepIndex(int it1,int offset,int gatom,int type,double rand1,double
 
    double pot_old  = 0.0;
 
-   int itr0 = it1  * RotRatio;     // interval to average over
-   int itr1 = itr0 + RotRatio;     // translational time slices
+   int itr0 = it1  * RotRatio;	 // interval to average over
+   int itr1 = itr0 + RotRatio;	 // translational time slices
 
    	for (int it=itr0;it<itr1;it++)  // average over tr time slices
 	{
@@ -6178,7 +6185,7 @@ void MCRotLinStepIndex(int it1,int offset,int gatom,int type,double rand1,double
 	rd = exp(- MCTau*(pot_new-pot_old));
 
 	bool Accepted = false;
-	if (rd>1.0)         Accepted = true;
+	if (rd>1.0)		 Accepted = true;
 	else if (rd>rand2) Accepted = true;
 
 	MCRotChunkTot += 1.0;
