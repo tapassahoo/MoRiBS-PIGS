@@ -807,13 +807,11 @@ double Gauss(double mean2, double sigma)
 
 void MCRotationsMove(int type) // update all time slices for rotational degrees of freedom
 {
-#ifdef DEBUG_PIMC
 	const char *_proc_=__func__;    //  MCRotationsMove() 
    	if (type != IMTYPE) nrerror(_proc_,"Wrong impurity type");
 
    	if (NDIM != 3)
    	nrerror(_proc_,"Rotational sampling for 3D systems only");
-#endif
 
    	double step = MCAtom[type].rtstep; 
    	double MCRotChunkTot = 0.0;

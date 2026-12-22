@@ -95,7 +95,7 @@ void init_rot3D(int type);
 
 // --------------------------------------------------------------
 
-int  get_filesize (const char []);
+int  get_filesize(const char []);
 void read_datafile(const char [],double *,double *);
 void read_datafile(const char [],double *,double *,double *);
 void read_datafile(const char [],double *,double *,double *,double *);
@@ -624,7 +624,8 @@ void init_rotdens(int type)
    string pathr = PathToDensity;
     fname += EXT_ROTD;
 	fname = pathr+fname;
-   cout<<fname<<endl;
+	cout << "\nFunction     : " << _proc_ << endl;
+	cout << "Input file   : " << fname << endl;
 
 //  string fname  = (MCAtom[IMTYPE].rdens + (string) EXT_ROTD);   // file name
  

@@ -375,13 +375,11 @@ void IOReadParams(const char in_file[],int & mc_status)
      	if (params==IO_PIGS_SIM)
      	{
         	PIGS_SIM = true;
-			inf >> PIGS_SIM;
      	} 
      	else
      	if (params==IO_PIMC_SIM)
      	{
         	PIMC_SIM = true;
-			inf >> PIMC_SIM;
      	} 
      	else
      	if (params==IO_ENT_SIM)

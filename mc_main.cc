@@ -455,7 +455,6 @@ string sbuff;
 		MCCosine[AXIS_Y][it] = sint*sin(phi);
 		MCCosine[AXIS_Z][it] = cost;
 	}
-	whoami();
 	string fnamew = "writeConf";
 	IOxyzAng(IOWrite,fnamew.c_str());
 
