@@ -908,7 +908,7 @@ void MCRotLinStepPIMC(int it1,int offset,int gatom,int type,double step,double r
 	}
 
 	// Numerical validation
-	if (std::abs(cost) > 1.0 + 1.0e-12)
+	if (abs(cost) > 1.0 + 1.0e-12)
 	{
 		nrerror(_proc_, "cos(theta) is outside the allowed range [-1, 1].");
 		cerr << "Computed cos(theta): " << cost << endl;

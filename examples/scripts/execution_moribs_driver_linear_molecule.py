@@ -8,6 +8,9 @@ import mypkg.moribs_runner.support as support
 from pkg_utils.utils import whoami
 from pkg_utils.env_report import whom
 
+from monomer_linear_rotor.utils import convert_dipole_field_energy_to_cm_inv
+from monomer_linear_rotor.molecule_data import MOLECULE_DATA
+
 module_path = mypkg.moribs_runner.__file__
 module_path = module_path.replace('__init__.py', '')
 
@@ -39,10 +42,16 @@ spin_isomer = int(-1)
 parameter_name = "beta"
 parameter_value = 0.05
 
-numb_molecule=2
+numb_molecule=1
 numb_block=5000
 numb_pass=200
 numb_preskip=0
+
+dipole_moment = MOLECULE_DATA[rotor]["dipole_moment"]
+print(MOLECULE_DATA["HF"]["B_const"])
+potential_strength = convert_dipole_field_energy_to_cm_inv(dipole_moment, 100)
+print(f"potential_strength = {potential_strength}")
+whoami()
 
 if (numb_molecule > 1):
 	dipole_moment = 1.827
