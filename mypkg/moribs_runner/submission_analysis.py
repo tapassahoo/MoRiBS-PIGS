@@ -112,11 +112,23 @@ parser.add_argument("-r",
 parser.add_argument("-d",
 					"--dipole_moment",
 					type=float,
-					metavar='VALUE',
+					metavar="VALUE",
 					default=-1.0,
-					help="It defines the dipole moment of a linear \
-					polar molecule in Debye. It is applicable only \
-					for the polar linear rotors.")
+					help=(
+						"Permanent dipole moment of the polar linear molecule, "
+						"specified in Debye (D). Applicable only to polar linear rotors."
+						)
+					)
+parser.add_argument("-E",
+					"--electric_field",
+					type=float,
+					metavar="VALUE",
+					default=-1.0,
+					help=(
+						"Magnitude of the applied static electric field, "
+						"specified in kV/cm. Applicable only to polar linear rotors."
+						)
+					)
 parser.add_argument("-g",
 					"--gfactor",
 					type=float,
@@ -181,6 +193,12 @@ parser.add_argument("--crystal",
 					It is in developing condition.")
 args = parser.parse_args()
 
+if args.dipole_moment <= 0.0:
+    parser.error("A positive dipole moment must be specified.")
+
+if args.electric_field < 0.0:
+    parser.error("The electric field must be non-negative.")
+
 # Initial setup
 status = args.job
 method = args.method
@@ -198,15 +216,16 @@ numb_pass = args.npass
 #
 rpt_val = args.rpt
 dipole_moment = args.dipole_moment
+electric_field = args.electric_field
 crystal = args.crystal
 ent_method = args.ent_method
 ent_algorithm = args.ent_algorithm
 gfactor = args.gfactor
 #
 if (args.impurity):
-    impurity=args.impurity
+	impurity=args.impurity
 else:
-    impurity=[""]
+	impurity=[""]
 #
 partition_name = args.partition
 preskip = args.preskip
@@ -353,6 +372,7 @@ for particle_a in particle_a_list:
 		parameter_value,
 		rpt_val,
 		dipole_moment,
+		electric_field,
 		gfactor,
 		numb_block,
 		numb_pass,

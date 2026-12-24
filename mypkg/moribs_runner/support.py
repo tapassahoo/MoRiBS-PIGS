@@ -8,6 +8,7 @@ sys.path.append("../../examples/scripts")
 import get_beads_and_mc_steps as mc
 import mypkg.asymrho_runner.support as asym
 import mypkg.symrho_runner.support as sym
+from monomer_linear_rotor.molecule_data import MOLECULE_DATA
 
 from pkg_utils.utils import whoami
 from pkg_utils.env_report import whom
@@ -1439,7 +1440,7 @@ def get_rotmat(method, rotor, temperature, numb_bead, execution_file_path):
 		numb_bead1 = numb_bead - 1
 	command_linden_run = os.path.join(execution_file_path, "linear_prop", "linden.x") + \
 		" " + str(temperature) + " " + str(numb_bead1) + " " + \
-		str(get_rotational_bconstant(rotor)) + " 15000 -1"
+		str(MOLECULE_DATA[rotor]['B_const']) + " 15000 -1"
 	os.system(command_linden_run)
 	file_rotdens = rotor + "_T" + \
 		str(temperature1) + "t" + str(numb_bead1) + ".rot"
@@ -1462,7 +1463,7 @@ def GetTwoBodyDensity(
 	'''
 	srcCodePath = os.path.expanduser("~") + "/DipoleChain.jl-master/examples/"
 	Units = GetUnitConverter()
-	BConstant = get_rotational_bconstant(molecule)  # in wavenumber
+	BConstant = MOLECULE_DATA[molecule]['B_const']  # in wavenumber
 	BConstantK = BConstant * Units.CMRECIP2KL
 	##########################################################################
 	RFactorList = GetrAndgFactor(molecule, rpt_val, dipole_moment)
@@ -2122,7 +2123,7 @@ time ./pimc
 
 
 def GetRotEnergy(molecule, jrot):
-	Energy = get_rotational_bconstant(molecule) * jrot * (jrot + 1.0)
+	Energy = MOLECULE_DATA[molecule]['B_const'] * jrot * (jrot + 1.0)
 	return Energy
 
 
@@ -2151,6 +2152,7 @@ def get_working_file(
 		parameter_value,
 		rpt_val,
 		dipole_moment,
+		electric_field,
 		gfactor,
 		numb_block,
 		numb_pass,
@@ -2174,7 +2176,7 @@ def get_working_file(
 			add1 = ""
 		add2 = ""
 
-	name_layer1 = parameter_name + str(parameter_value) + "Kinv-Blocks" + str(numb_block) + "-Passes" + str(
+	name_layer1 = parameter_name + str(parameter_value) + "K_inv-Blocks" + str(numb_block) + "-Passes" + str(
 		numb_pass) + add + "-System-" + str(numb_molecule) + str(rotor_name) + add1 + add2
 
 	front_layer = method+"-"+extra_file_name
@@ -2196,7 +2198,7 @@ def get_working_file(
 			name_dipole_moment = "Dipole-Moment" + \
 				str(dipole_moment) + "Debye-"
 		else:
-			name_dipole_moment = "Field" + str(dipole_moment) + "Kinv-"
+			name_dipole_moment = "Electric-Field" + str(electric_field) + "kV_cm_inv-"
 	else:
 		name_dipole_moment = ""
 
@@ -2391,7 +2393,7 @@ def get_gfactor_rfactor(rotor, rcom, dipole_moment):
 	It calculates g and R value
 	'''
 	unit_conversion_factor = UnitConverter()
-	rotational_b_constant = get_rotational_bconstant(rotor)  # in wavenumber
+	rotational_b_constant = MOLECULE_DATA[rotor]['B_const']  # in wavenumber
 	dipole_moment_in_au = dipole_moment / unit_conversion_factor.au_to_debye
 	rcom_in_au = rcom / unit_conversion_factor.bohr_radius
 	rotational_b_constant_in_au = rotational_b_constant / unit_conversion_factor.au_to_cm_inverse
@@ -2412,7 +2414,7 @@ def GetDipoleMomentFromGFactor(molecule, RCOM, gFactor):
 	It extracts dipole moment from a g value - g
 	'''
 	Units = GetUnitConverter()
-	BConstant = get_rotational_bconstant(molecule)  # in wavenumber
+	BConstant = MOLECULE_DATA[molecule]['B_const']  # in wavenumber
 	RCOMAU = RCOM / Units.BOHRRADIUS
 	BConstantAU = BConstant / Units.AuToCmInverse
 	DipoleMomentAU = sqrt(gFactor * RCOMAU * RCOMAU * RCOMAU * BConstantAU)
