@@ -48,19 +48,21 @@ numb_pass=200
 numb_preskip=0
 
 dipole_moment = MOLECULE_DATA[rotor]["dipole_moment"]
-print(MOLECULE_DATA["HF"]["B_const"])
-potential_strength = convert_dipole_field_energy_to_cm_inv(dipole_moment, 100)
-print(f"potential_strength = {potential_strength}")
-whoami()
+print(f"Dipole moment of {rotor} is {dipole_moment} D")
+print(
+	f"Rotational constant of {rotor} is "
+	f"{MOLECULE_DATA[rotor]['B_const']} cm^-1"
+)
 
-if (numb_molecule > 1):
-	dipole_moment = 1.827
-elif (numb_molecule == 1):
-	dipole_moment = 20.0  # It refer to the field strength and the unit inverse of Kelvin
+if job_type == "submission":
+    electric_field_list = np.arange(
+        start=100.0,
+        stop=101.0,
+        step=100.0,
+        dtype=float
+    )
 
-if (job_type == "submission"):
-	rlist = np.arange(7.0, 10.01, 5.0, dtype=float)
-
+print(f"electric_field_list is {electric_field_list}")
 if (job_type == "analysis"):
 	if (parameter_name == "beta"):
 		if (parameter_value == 0.2):
@@ -92,7 +94,8 @@ elif job_type == "submission":
     temp_file_name = f"temp0_{filename_prefix}.py"
     temp_file_name1 = f"temp1_{filename_prefix}.py"
 
-for rcom in rlist:
+
+for electric_field in electric_field_list:
 	support.replace(
 		"name_of_output_directory",
 		submission_root_dir_name,
@@ -120,7 +123,13 @@ for rcom in rlist:
 		temp_file_name1)
 	subprocess.call(["mv", temp_file_name1, temp_file_name])
 
-	rcom = "{:3.2f}".format(rcom)
+	potential_strength = convert_dipole_field_energy_to_cm_inv(dipole_moment, 100)
+	print(f"Potential strength = {potential_strength} cm^-1")
+
+	#if (numb_molecule == 1):
+	#	dipole_moment = potential_strength  # It refer to the field strength and the unit inverse of Kelvin
+
+	electric_field = "{:3.1f}".format(electric_field)
 
 	cmd_run = (
 		"python" + blank_space + temp_file_name + blank_space
@@ -133,8 +142,9 @@ for rcom in rlist:
 		+ "--rot_move" + blank_space
 		+ "--nmolecule" + blank_space + str(numb_molecule) + blank_space
 		+ "--spin_isomer" + blank_space + str(spin_isomer) + blank_space
-		+ "--rpt" + blank_space + str(rcom) + blank_space
+		#+ "--rpt" + blank_space + str(rcom) + blank_space
 		+ "--dipole_moment" + blank_space + str(dipole_moment) + blank_space
+		+ "--electric_field" + blank_space + str(electric_field) + blank_space
 		+ "--nblock" + blank_space + str(numb_block) + blank_space
 		+ "--npass" + blank_space + str(numb_pass) + blank_space
 		+ "--preskip" + blank_space + str(numb_preskip) + blank_space
@@ -144,6 +154,7 @@ for rcom in rlist:
 		+ "--get_op" + blank_space
 		#+ "--get_itcf" + blank_space
 	)
+
 
 	print("\n*")
 	print(cmd_run)
