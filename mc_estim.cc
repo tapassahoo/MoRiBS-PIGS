@@ -5908,7 +5908,6 @@ Note: In this code, the magnitude of the parameter
 includes field strength called "DipoleMoment".
 */
 	double PotReturn = -DipoleMoment*cos(Eulang0[CTH]);
-	whoami();
 	return PotReturn;
 }
 

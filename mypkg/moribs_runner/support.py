@@ -1363,10 +1363,9 @@ def get_input_file(
 			replace("dipole_moment_flag_input", "DIPOLE_MOMENT",
 					"qmc_temp1.input", "qmc_temp.input")
 			call(["mv", "qmc_temp.input", "qmc_temp1.input"])
-			dipole_moment = GetDipoleMomentFromGFactor(
-				rotor, distance, gfactor)
-			replace("dipole_moment_input", str(
-				dipole_moment), "qmc_temp1.input", "qmc_temp.input")
+			#dipole_moment = GetDipoleMomentFromGFactor(rotor, distance, gfactor)
+			#replace("dipole_moment_input", str(dipole_moment), "qmc_temp1.input", "qmc_temp.input")
+			replace("dipole_moment_input", str(gfactor), "qmc_temp1.input", "qmc_temp.input")
 	call(["mv", "qmc_temp.input", "qmc_temp1.input"])
 
 	replace("numb_block_input", str(numb_block),
@@ -2202,8 +2201,11 @@ def get_working_file(
 	else:
 		name_dipole_moment = ""
 
-	if (gfactor >= 0.0):
-		name_gfactor = "gFactor" + str(gfactor) + "-"
+	if (gfactor >= 0.0 or electric_field >=0):
+		if (gfactor >=0):
+			name_gfactor = "gFactor" + str(gfactor) + "-"
+		if (electric_field >=0):
+			name_gfactor = "Electric-Field" + str(electric_field) + "kV_cm_inv-"
 	else:
 		name_gfactor = ""
 

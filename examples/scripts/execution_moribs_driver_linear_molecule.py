@@ -14,6 +14,9 @@ from monomer_linear_rotor.molecule_data import MOLECULE_DATA
 module_path = mypkg.moribs_runner.__file__
 module_path = module_path.replace('__init__.py', '')
 
+def wavenumber_to_kelvin(wavenumber):
+	return 1.438776877 * wavenumber
+
 # User needs to modify once
 submission_root_dir_name = "linear-rotors"
 # /home/tapas/MoRiBS-PIGS/examples/scripts
@@ -55,12 +58,12 @@ print(
 )
 
 if job_type == "submission":
-    electric_field_list = np.arange(
-        start=100.0,
-        stop=101.0,
-        step=100.0,
-        dtype=float
-    )
+	electric_field_list = np.arange(
+		start=100.0,
+		stop=101.0,
+		step=100.0,
+		dtype=float
+	)
 
 print(f"electric_field_list is {electric_field_list}")
 if (job_type == "analysis"):
@@ -77,22 +80,22 @@ if (job_type == "analysis"):
 original_file_name = module_path + "submission_analysis.py"
 
 if job_type == "analysis":
-    filename_prefix = (
-        f"{submission_root_dir_name}_{job_type}"
-        f"_n{numb_molecule}_{parameter_name}{parameter_value}"
-        f"kelvin_inv_preskip{numb_preskip}"
-    )
-    temp_file_name = f"temp_0_{filename_prefix}.py"
-    temp_file_name1 = f"temp_1_{filename_prefix}.py"
+	filename_prefix = (
+		f"{submission_root_dir_name}_{job_type}"
+		f"_n{numb_molecule}_{parameter_name}{parameter_value}"
+		f"kelvin_inv_preskip{numb_preskip}"
+	)
+	temp_file_name = f"temp_0_{filename_prefix}.py"
+	temp_file_name1 = f"temp_1_{filename_prefix}.py"
 
 elif job_type == "submission":
-    filename_prefix = (
-        f"{job_type}_{method}_{submission_root_dir_name}"
-        f"_n{numb_molecule}_{parameter_name}{parameter_value}"
-        "kelvin_inv"
-    )
-    temp_file_name = f"temp0_{filename_prefix}.py"
-    temp_file_name1 = f"temp1_{filename_prefix}.py"
+	filename_prefix = (
+		f"{job_type}_{method}_{submission_root_dir_name}"
+		f"_n{numb_molecule}_{parameter_name}{parameter_value}"
+		"kelvin_inv"
+	)
+	temp_file_name = f"temp0_{filename_prefix}.py"
+	temp_file_name1 = f"temp1_{filename_prefix}.py"
 
 
 for electric_field in electric_field_list:
@@ -123,8 +126,8 @@ for electric_field in electric_field_list:
 		temp_file_name1)
 	subprocess.call(["mv", temp_file_name1, temp_file_name])
 
-	potential_strength = convert_dipole_field_energy_to_cm_inv(dipole_moment, 100)
-	print(f"Potential strength = {potential_strength} cm^-1")
+	potential_strength = wavenumber_to_kelvin(convert_dipole_field_energy_to_cm_inv(dipole_moment, 100))
+	print(f"Potential strength = {potential_strength} kelvin")
 
 	#if (numb_molecule == 1):
 	#	dipole_moment = potential_strength  # It refer to the field strength and the unit inverse of Kelvin
@@ -143,7 +146,8 @@ for electric_field in electric_field_list:
 		+ "--nmolecule" + blank_space + str(numb_molecule) + blank_space
 		+ "--spin_isomer" + blank_space + str(spin_isomer) + blank_space
 		#+ "--rpt" + blank_space + str(rcom) + blank_space
-		+ "--dipole_moment" + blank_space + str(dipole_moment) + blank_space
+		#+ "--dipole_moment" + blank_space + str(dipole_moment) + blank_space
+		+ "--gfactor" + blank_space + str(potential_strength) + blank_space
 		+ "--electric_field" + blank_space + str(electric_field) + blank_space
 		+ "--nblock" + blank_space + str(numb_block) + blank_space
 		+ "--npass" + blank_space + str(numb_pass) + blank_space

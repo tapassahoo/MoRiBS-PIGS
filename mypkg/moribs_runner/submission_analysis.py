@@ -193,12 +193,6 @@ parser.add_argument("--crystal",
 					It is in developing condition.")
 args = parser.parse_args()
 
-if args.dipole_moment <= 0.0:
-    parser.error("A positive dipole moment must be specified.")
-
-if args.electric_field < 0.0:
-    parser.error("The electric field must be non-negative.")
-
 # Initial setup
 status = args.job
 method = args.method
